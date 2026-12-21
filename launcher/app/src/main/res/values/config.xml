@@ -516,6 +516,9 @@
     <!-- With continue_watching, the focused card's poster fills the screen behind Home, darkened, over the
          wallpaper, and fades out when focus leaves the row. Only the poster on screen is kept. -->
     <bool name="continue_backdrop">true</bool>
+    <!-- With continue_backdrop: the poster at full brightness and in 32-bit colour, shaded only at the top and
+         bottom edges, instead of darkened as a whole. Off by default. -->
+    <bool name="continue_backdrop_clear">false</bool>
     <!-- With continue_watching, no row of cards: a focused dock app with a title in progress puts that title's
          poster behind Home (with continue_backdrop) and a "Continue watching" button above the dock; Up from
          the app reaches the button, OK on it resumes the title. OK on the app still opens the app. -->

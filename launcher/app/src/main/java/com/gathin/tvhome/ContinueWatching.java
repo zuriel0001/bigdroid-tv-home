@@ -291,14 +291,20 @@ final class ContinueWatching {
     /** Off the main thread: the item's poster at backdrop size, or null when it has none. Not cached: Home keeps
      *  only the one on screen, and the poster add-on keeps the file, so a second read is local. */
     static Bitmap loadBackdrop(Context context, Item item) {
-        return item.posterUri == null ? null : decode(context.getContentResolver(), item.posterUri, BACKDROP_PX);
+        return loadBackdrop(context, item, false);
+    }
+
+    /** fullColor (continue_backdrop_clear): 32-bit colour, so a poster shown undimmed keeps its gradients smooth. */
+    static Bitmap loadBackdrop(Context context, Item item, boolean fullColor) {
+        return item.posterUri == null ? null : decode(context.getContentResolver(), item.posterUri, BACKDROP_PX,
+                fullColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565);
     }
 
     private static Bitmap decode(ContentResolver cr, String uri) {
-        return decode(cr, uri, POSTER_PX);
+        return decode(cr, uri, POSTER_PX, Bitmap.Config.RGB_565);
     }
 
-    private static Bitmap decode(ContentResolver cr, String uri, int targetPx) {
+    private static Bitmap decode(ContentResolver cr, String uri, int targetPx, Bitmap.Config config) {
         Uri u = Uri.parse(uri);
         try {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
@@ -310,7 +316,7 @@ final class ContinueWatching {
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = 1;
             while (bounds.outWidth / (opts.inSampleSize * 2) >= targetPx) opts.inSampleSize *= 2;
-            opts.inPreferredConfig = Bitmap.Config.RGB_565;   // half the memory, posters have no alpha
+            opts.inPreferredConfig = config;   // RGB_565 by default: half the memory, posters have no alpha
             try (InputStream in = cr.openInputStream(u)) {
                 return in == null ? null : BitmapFactory.decodeStream(in, null, opts);
             }

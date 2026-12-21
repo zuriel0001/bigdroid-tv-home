@@ -107,6 +107,10 @@ card's poster behind Home at about 1280 px, darkened, over the wallpaper, and fa
 It reads the same poster the card shows (local, or from the TV Posters add-on), so it makes no request of its own,
 and Home keeps only the poster on screen.
 
+`continue_backdrop_clear` (config.xml, off by default) shows that poster at full brightness and in 32-bit colour
+(about 6.5 MB instead of 3.3 MB at 1280 px), with a dark fade only over the top and bottom thirds for the clock
+and the dock, instead of darkening the whole picture to 55%.
+
 ## On the dock instead of a row (`continue_on_dock`)
 
 A build setting, off by default. With it on, the row of cards is never shown: when a dock app with a title in

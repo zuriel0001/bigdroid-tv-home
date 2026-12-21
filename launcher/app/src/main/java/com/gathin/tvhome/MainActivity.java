@@ -2509,11 +2509,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (item == backdropItem) return;
         backdropItem = item;
+        boolean clear = getResources().getBoolean(R.bool.continue_backdrop_clear);
         if (backdrop == null) {
             backdrop = new ImageView(this);
             backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            // Darkened so the clock, the row's titles and the dock stay readable on a bright poster.
-            backdrop.setColorFilter(Color.rgb(140, 140, 140), android.graphics.PorterDuff.Mode.MULTIPLY);
+            if (clear) {
+                // continue_backdrop_clear: the poster at full brightness, shaded only at the top (the clock) and the
+                // bottom (the dock); the middle third is left as the app published it.
+                backdrop.setForeground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[] {0x99000000, 0x00000000, 0x00000000, 0xB3000000}));
+            } else {
+                // Darkened so the clock, the row's titles and the dock stay readable on a bright poster.
+                backdrop.setColorFilter(Color.rgb(140, 140, 140), android.graphics.PorterDuff.Mode.MULTIPLY);
+            }
             backdrop.setAlpha(0f);
             backdrop.setVisibility(View.GONE);
             root.addView(backdrop, root.indexOfChild(heroArt) + 1, new FrameLayout.LayoutParams(
@@ -2521,7 +2529,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         Context app = getApplicationContext();
         new Thread(() -> {
-            Bitmap b = ContinueWatching.loadBackdrop(app, item);
+            Bitmap b = ContinueWatching.loadBackdrop(app, item, clear);
             runOnUiThread(() -> {
                 if (backdrop == null || item != backdropItem || isFinishing() || isDestroyed()) return;
                 if (b == null) {
