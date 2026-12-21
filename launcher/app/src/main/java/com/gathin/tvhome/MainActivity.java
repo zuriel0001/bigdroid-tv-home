@@ -1156,6 +1156,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
+        // sound_effects_off and home_stops_apps (config.xml, off by default): see HomeChores.
+        if (getResources().getBoolean(R.bool.sound_effects_off)) HomeChores.soundEffectsOff(this);
+        handler.removeCallbacks(stopListedApps);
+        if (getResources().getStringArray(R.array.home_stops_apps).length > 0) handler.postDelayed(stopListedApps, 3000);
         promptsPaused = false;
         loadContinueRow();
         watchWatchNext(true);
@@ -2501,6 +2505,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private ImageView backdrop;
     /** The item whose poster is wanted on screen now: a load that finishes for another one is dropped. */
     private ContinueWatching.Item backdropItem;
+
+    /** home_stops_apps: a few seconds after Home comes back, and only while it is still in front. */
+    private final Runnable stopListedApps = () -> {
+        if (inFront) HomeChores.stopInBackground(this, getResources().getStringArray(R.array.home_stops_apps));
+    };
 
     private void showBackdrop(ContinueWatching.Item item) {
         if (!getResources().getBoolean(R.bool.continue_backdrop) || item.posterUri == null) {

@@ -23,6 +23,10 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Only so Hisense's Launch Management can list the launcher (BootListing below); nothing runs at boot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- sound_effects_off: only once granted over adb (appops set com.gathin.tvhome WRITE_SETTINGS allow). -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- home_stops_apps: closes listed apps that run in the background, never one on screen. -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
          this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
     <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />

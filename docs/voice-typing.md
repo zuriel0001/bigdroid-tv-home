@@ -23,3 +23,16 @@ Some firmware does not let it run: BigdroidOS 3.0.3 (Allwinner, XH728 build) cle
 `enabled_accessibility_services` every time an app starts (`WindowManager: enableNfxAccessibility false`, then
 `BatterySaverPolicy: accessibility changed to false`), so the helper is switched off before a keyboard can show.
 `restore_key_services` cannot help there: it puts helpers back when Home starts, and the next app start clears them.
+
+## Keeping the sound driver out of trouble (`sound_effects_off`, `home_stops_apps`)
+
+On that firmware a sound that starts while the remote-voice audio device is connected can jam the HDMI output until
+a restart, and menu click sounds are the usual culprit. BigdroidOS turns `sound_effects_enabled` back on at every
+start, so `sound_effects_off` (config.xml, off by default) has Home switch it off whenever it comes to the front.
+It needs "Modify system settings": `adb shell appops set com.gathin.tvhome WRITE_SETTINGS allow`; without it the
+switch does nothing.
+
+`home_stops_apps` (a config.xml list, empty by default) names apps Home closes about three seconds after it comes
+back, with `ActivityManager.killBackgroundProcesses`: for an app that keeps playing hidden audio after Home and
+holds the decoders. Android only closes background processes, so an app on screen or with a foreground service
+(a visible notification) is left alone.
