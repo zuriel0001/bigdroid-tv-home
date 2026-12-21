@@ -2524,7 +2524,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
             backdrop.setAlpha(0f);
             backdrop.setVisibility(View.GONE);
-            root.addView(backdrop, root.indexOfChild(heroArt) + 1, new FrameLayout.LayoutParams(
+            // Clear: over the app-colour glow too, so no theme colour tints the poster the app published.
+            View under = clear ? ambient : heroArt;
+            root.addView(backdrop, root.indexOfChild(under) + 1, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         Context app = getApplicationContext();

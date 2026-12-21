@@ -109,7 +109,8 @@ and Home keeps only the poster on screen.
 
 `continue_backdrop_clear` (config.xml, off by default) shows that poster at full brightness and in 32-bit colour
 (about 6.5 MB instead of 3.3 MB at 1280 px), with a dark fade only over the top and bottom thirds for the clock
-and the dock, instead of darkening the whole picture to 55%.
+and the dock, instead of darkening the whole picture to 55%. It sits above the app-colour glow as well, so a
+red or blue app colour does not tint the poster.
 
 ## On the dock instead of a row (`continue_on_dock`)
 
