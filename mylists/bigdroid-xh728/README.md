@@ -144,3 +144,8 @@ background processes, and SportzX also keeps a foreground service running. Leave
   (`screen_off_timeout` 600000, `screensaver_activate_on_sleep` 1; the box came with never). Sleep stays never.
   Undo: `addons\koi-pond\build-and-install.ps1 -Uninstall`. Its Home card was kept hidden.
 - Game Day was tried for Manchester United and removed at the owner's ask; Scoreboard (app-usage ranking) skipped.
+
+- Later the same day the screensaver became **Posters** (`com.gathin.tvhome/.PosterDream`, the launcher's
+  `poster_dream`, limited to Netfly by `poster_dream_apps`): Netfly's Continue watching posters, 12 s each with a slow
+  zoom. Koi Pond stays installed; to go back: `settings put secure screensaver_components
+  io.github.nottoobright.koipond/.PondDream`.
