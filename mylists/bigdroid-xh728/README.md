@@ -151,5 +151,5 @@ background processes, and SportzX also keeps a foreground service running. Leave
   io.github.nottoobright.koipond/.PondDream`.
 
 - Koi Pond was uninstalled once Posters was the screensaver. Home got a round music button (`music_button`) between
-  the network and settings buttons: OK opens the player used last (it wears its logo), holding OK lists the players.
+  the network and settings buttons. It stays a music note (the user's choice): OK lists the players, last used first.
   On this box the list is IPTV Smarters Pro, Kodi, VLC and YouTube until a music app is installed.
