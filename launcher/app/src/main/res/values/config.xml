@@ -524,7 +524,7 @@
          presses its mic instead of opening the assistant. For boxes where the Android TV Remote Service is off
          (its audio bridge drops the HDMI sound on some Allwinner firmware; docs/voice-typing.md). Off by default;
          on, the helper still has to be switched on in Settings > Accessibility. -->
-    <bool name="voice_typing_key">true</bool>
+    <bool name="voice_typing_key">false</bool>
 
     <!-- Each team's next game in the F1 panel's place under the clock, rotating with the theme's F1 weekend: the package
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
