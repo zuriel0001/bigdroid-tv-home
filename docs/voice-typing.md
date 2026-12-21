@@ -18,3 +18,8 @@ streams to the firmware path while the keyboard listens. With no keyboard showin
 It is a separate service so `InputKeyService` and `HomeKeyService` keep their narrow, key-only permissions: this one
 also reads window content, but only the input method's window and only when a voice key arrives, and it never reads a
 node's text. Switch it on in Settings > Accessibility after installing a build with the switch on.
+
+Some firmware does not let it run: BigdroidOS 3.0.3 (Allwinner, XH728 build) clears
+`enabled_accessibility_services` every time an app starts (`WindowManager: enableNfxAccessibility false`, then
+`BatterySaverPolicy: accessibility changed to false`), so the helper is switched off before a keyboard can show.
+`restore_key_services` cannot help there: it puts helpers back when Home starts, and the next app start clears them.
