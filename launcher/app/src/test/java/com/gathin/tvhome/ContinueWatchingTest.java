@@ -42,6 +42,20 @@ public class ContinueWatchingTest {
     }
 
     @Test
+    public void eachAppKeepsItsNewestTitleHoweverManyOthersHave() {
+        List<ContinueWatching.Item> rows = new ArrayList<>();
+        for (int i = 0; i < 15; i++) rows.add(item("tv.many", "Show " + i, 100 + i));
+        rows.add(item("tv.quiet", "Old film", 1));
+        rows.add(item("tv.quiet", "Older film", 0));
+
+        List<ContinueWatching.Item> shown = ContinueWatching.newestPerApp(rows);
+
+        assertEquals(2, shown.size());
+        assertEquals("Show 14", shown.get(0).title);
+        assertEquals("Old film", shown.get(1).title);
+    }
+
+    @Test
     public void vanishedAppKeepsItsCardsUntilTheHoldRunsOut() {
         String pkg = "tv.rewrites";
         ContinueWatching.holdVanished(new ArrayList<>(Collections.singletonList(item(pkg, "Film", 1))),

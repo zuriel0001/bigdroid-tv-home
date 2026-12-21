@@ -38,6 +38,8 @@ final class ContinueWatching {
     static final String TAG = "TvHomeContinue";
     /** Rows older than this are dropped: some apps leave them for months (docs/watch-next.md, TCL C6K). */
     private static final long MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000;
+    /** continue_on_dock: a dock app shows its last title for this long, as an app may sit unused for a few weeks. */
+    private static final long DOCK_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000;
     /** A "continue" row this far through is finished in all but name. */
     private static final double DONE_FRACTION = 0.95;
     static final int MAX_ITEMS = 10;
@@ -96,6 +98,13 @@ final class ContinueWatching {
 
     /** Runs on a background thread. Never throws: any failure is one log line and an empty list. */
     static List<Item> load(Context context) {
+        return load(context, false);
+    }
+
+    /** perApp (continue_on_dock): each app's newest title, however many other apps have, up to DOCK_MAX_AGE_MS old;
+     *  otherwise the row's cards (newestPerShow, MAX_AGE_MS). */
+    static List<Item> load(Context context, boolean perApp) {
+        long maxAge = perApp ? DOCK_MAX_AGE_MS : MAX_AGE_MS;
         List<Item> items = new ArrayList<>();
         ContentResolver cr = context.getContentResolver();
         PackageManager pm = context.getPackageManager();
@@ -114,7 +123,7 @@ final class ContinueWatching {
                 perPackage.merge(pkg, 1, Integer::sum);
                 if (lng(c, TvContract.WatchNextPrograms.COLUMN_BROWSABLE, 1) == 0) continue;
                 long engaged = lng(c, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, 0);
-                if (engaged > 0 && now - engaged > MAX_AGE_MS) continue;
+                if (engaged > 0 && now - engaged > maxAge) continue;
                 String title = str(c, TvContract.WatchNextPrograms.COLUMN_TITLE);
                 if (title == null || title.isEmpty()) continue;
                 if (pm.getLeanbackLaunchIntentForPackage(pkg) == null && pm.getLaunchIntentForPackage(pkg) == null) continue;
@@ -138,7 +147,7 @@ final class ContinueWatching {
             return new ArrayList<>();
         }
         holdVanished(items, perPackage.keySet(), now);
-        List<Item> shown = newestPerShow(items);
+        List<Item> shown = perApp ? newestPerApp(items) : newestPerShow(items);
         Log.i(TAG, "Watch Next rows per app: " + perPackage + ", shown: " + shown.size() + (holding ? ", holding" : ""));
 
         return shown;
@@ -153,6 +162,20 @@ final class ContinueWatching {
         for (Item item : sorted) {
             if (shown.size() == MAX_ITEMS) break;
             if (seen.add(item.pkg + '\n' + item.title)) shown.add(item);
+        }
+
+        return shown;
+    }
+
+    /** Newest first, one title per app (its most recently engaged): no cap, so an app on the dock is never pushed out
+     *  by another app's long list. */
+    static List<Item> newestPerApp(List<Item> items) {
+        List<Item> sorted = new ArrayList<>(items);
+        Collections.sort(sorted, (a, b) -> Long.compare(b.engaged, a.engaged));
+        List<Item> shown = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (Item item : sorted) {
+            if (seen.add(item.pkg)) shown.add(item);
         }
 
         return shown;

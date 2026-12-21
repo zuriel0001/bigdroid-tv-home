@@ -2575,8 +2575,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void loadContinueRow() {
         if (continueRow == null) return;
         Context app = getApplicationContext();
+        boolean perApp = getResources().getBoolean(R.bool.continue_on_dock);
         new Thread(() -> {
-            List<ContinueWatching.Item> items = ContinueWatching.load(app);
+            List<ContinueWatching.Item> items = ContinueWatching.load(app, perApp);
             handler.post(() -> {
                 if (continueRow == null || isFinishing() || isDestroyed()) return;
                 continueItems = items;

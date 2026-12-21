@@ -114,3 +114,7 @@ progress has focus, that app's most recently engaged title fills the screen behi
 and a "Continue watching" button with its name sits above the dock. Up from the app reaches the button and OK on it
 resumes the title through the app's own `intent_uri`; OK on the app itself still opens the app. An app with nothing
 in progress keeps the wallpaper.
+
+With `continue_on_dock` the list is built per app instead of per show: each app keeps its newest title (no cap of
+ten across all apps, so an app on the dock is never pushed out by another app's long list), and titles stay for 30 days
+instead of 7. Only apps that write Watch Next rows can have one; an app that does not keeps the wallpaper.
