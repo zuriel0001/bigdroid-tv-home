@@ -1,0 +1,23 @@
+{
+    "dock_apps": [
+        "com.google.android.youtube.tv",
+        "com.esaba.downloader",
+        "com.africa.elephtvplus",
+        "com.parky.app.http"
+    ],
+    "background_color": "#090C14",
+    "wallpaper": true,
+    "cinematic_home": true,
+    "dock_glass": true,
+    "icon_only_buttons": true,
+    "app_glow": false,
+    "focus_overshoot": false,
+    "advanced_effects": false,
+    "app_library": true,
+    "dock_title": false,
+    "cinematic_art": 0,
+    "cinematic_scrim": 75,
+    "cinematic_white_focus": true,
+    "rows_below_dock": 0,
+    "wallpaper_true_color": true
+}
