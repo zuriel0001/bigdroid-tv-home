@@ -542,7 +542,7 @@
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
          Empty = off: nothing is read or watched. The launcher only reads what the add-on publishes and never goes
          online. A theme can set "game_day". -->
-    <string name="game_day" translatable="false">io.github.justinnewman.gameday</string>
+    <string name="game_day" translatable="false"></string>
     <!-- The weather now on one line under the clock ("31°C  Partly cloudy · Accra"): the package of an add-on
          that publishes it (the Weather add-on: io.github.sumyabazar1.weather; contract in docs/modules.md).
          Empty = off. The launcher only reads and never goes online; the add-on fetches. -->
@@ -550,7 +550,7 @@
     <!-- With game_day set: each game on one quiet line under the weather (a dot in the team's colour, the game
          and when; a countdown within a day; "Live now" during it) instead of the panel above the dock. Off by
          default. -->
-    <bool name="game_day_line">true</bool>
+    <bool name="game_day_line">false</bool>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100
