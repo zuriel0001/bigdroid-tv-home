@@ -616,6 +616,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         racePager = findViewById(R.id.racePager);
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
         weatherText = findViewById(R.id.weather);
+        // The date's own colour, including header_white's white, so the two lines read as one header.
+        weatherText.setTextColor(((TextView) findViewById(R.id.date)).getTextColors());
         weatherLine = WeatherLine.create(this, getString(R.string.weather_line), handler, this::updateWeather);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
