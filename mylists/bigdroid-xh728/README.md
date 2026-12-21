@@ -149,3 +149,7 @@ background processes, and SportzX also keeps a foreground service running. Leave
   `poster_dream`, limited to Netfly by `poster_dream_apps`): Netfly's Continue watching posters, 12 s each with a slow
   zoom. Koi Pond stays installed; to go back: `settings put secure screensaver_components
   io.github.nottoobright.koipond/.PondDream`.
+
+- Koi Pond was uninstalled once Posters was the screensaver. Home got a round music button (`music_button`) between
+  the network and settings buttons: OK opens the player used last (it wears its logo), holding OK lists the players.
+  On this box the list is IPTV Smarters Pro, Kodi, VLC and YouTube until a music app is installed.
