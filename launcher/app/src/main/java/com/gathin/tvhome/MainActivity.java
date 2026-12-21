@@ -1894,8 +1894,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onTileFocused(int position, View card) {
         lastFocused = position;
         if (continueRow != null) {
-            continueRow.setWanted(position < COLUMNS);
+            boolean onDock = getResources().getBoolean(R.bool.continue_on_dock);
+            continueRow.setWanted(position < COLUMNS && !onDock);
             updateTopBarDown();
+            if (onDock) showDockContinue(position);
         }
         lastFocusedKey = adapter.keyAt(position);
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
@@ -2372,16 +2374,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
 
             @Override public void onRowOpen(ContinueWatching.Item item) {
-                Intent i = ContinueWatching.intentFor(MainActivity.this, item);
-                if (i == null) return;
-                try {
-                    startActivity(i);
-                } catch (RuntimeException e) {
-                    // ActivityNotFound, or a SecurityException for an intent the app did not export.
-                    Log.w(ContinueWatching.TAG, "could not open " + item.pkg + ": " + e);
-                    Intent fallback = getPackageManager().getLeanbackLaunchIntentForPackage(item.pkg);
-                    if (fallback != null) startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                }
+                openContinue(item);
             }
         }, getString(R.string.continue_watching));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -2404,6 +2397,102 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             float heroTop = dockTop - 40 * density - hero.getHeight();
             continueRow.setFits(rowBottom <= heroTop);
         });
+    }
+
+    /** Opens the title where the app left it, through the intent the app published (ContinueWatching.intentFor). */
+    private void openContinue(ContinueWatching.Item item) {
+        Intent i = ContinueWatching.intentFor(this, item);
+        if (i == null) return;
+        try {
+            startActivity(i);
+        } catch (RuntimeException e) {
+            // ActivityNotFound, or a SecurityException for an intent the app did not export.
+            Log.w(ContinueWatching.TAG, "could not open " + item.pkg + ": " + e);
+            Intent fallback = getPackageManager().getLeanbackLaunchIntentForPackage(item.pkg);
+            if (fallback != null) startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+    }
+
+    // ---- Continue watching on the dock (config.xml continue_on_dock) ---------------------------------------
+
+    /** The last Watch Next load, newest per show; continue_on_dock picks each dock app's newest from it. */
+    private List<ContinueWatching.Item> continueItems = java.util.Collections.emptyList();
+    /** "Continue watching · <title>" above the dock while a dock app with a title in progress is focused. */
+    private TextView continuePill;
+    private ContinueWatching.Item pillItem;
+
+    /** The app's most recently engaged title, or null when it has none in the list. */
+    private ContinueWatching.Item newestFor(String pkg) {
+        if (pkg == null) return null;
+        ContinueWatching.Item best = null;
+        for (ContinueWatching.Item it : continueItems) {
+            if (pkg.equals(it.pkg) && (best == null || it.engaged > best.engaged)) best = it;
+        }
+        return best;
+    }
+
+    /** A dock tile has focus (or the grid below it): its newest title's poster behind Home and the Continue
+     *  button above the dock, or neither when the app has nothing in progress. */
+    private void showDockContinue(int position) {
+        ContinueWatching.Item item = position < COLUMNS ? newestFor(adapter.packageAt(position)) : null;
+        if (item == null) {
+            hideDockContinue();
+            return;
+        }
+        showBackdrop(item);
+        if (continuePill == null) createContinuePill();
+        pillItem = item;
+        continuePill.setText("\u25B6  " + getString(R.string.continue_watching) + "  \u00B7  " + item.title);
+        if (continuePill.getVisibility() != View.VISIBLE) {
+            continuePill.setAlpha(0f);
+            continuePill.setVisibility(View.VISIBLE);
+            continuePill.animate().alpha(1f).setDuration(200).start();
+        }
+        // Just above the dock, at the shelf's left edge; placed once the pill has its size.
+        continuePill.post(() -> {
+            Rect g = new Rect(0, 0, grid.getWidth(), grid.getHeight());
+            root.offsetDescendantRectToMyCoords(grid, g);
+            float dockTop = g.top + grid.getPaddingTop() + (6 + 8) * density;
+            continuePill.setX(56 * density);
+            continuePill.setY(dockTop - 20 * density - continuePill.getHeight());
+        });
+    }
+
+    private void hideDockContinue() {
+        pillItem = null;
+        hideBackdrop();
+        if (continuePill != null && continuePill.getVisibility() == View.VISIBLE) {
+            if (continuePill.hasFocus()) return;   // leaving the pill hides it from its own key handler
+            continuePill.animate().cancel();
+            continuePill.setVisibility(View.GONE);
+        }
+    }
+
+    private void createContinuePill() {
+        continuePill = new TextView(this, null, 0, R.style.TopButton);
+        continuePill.setId(View.generateViewId());
+        continuePill.setFocusable(true);
+        continuePill.setSingleLine(true);
+        continuePill.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        continuePill.setMaxWidth((int) (640 * density));
+        continuePill.setVisibility(View.GONE);
+        continuePill.setOnClickListener(v -> { if (pillItem != null) openContinue(pillItem); });
+        continuePill.setOnKeyListener((v, key, event) -> {
+            boolean nav = key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN
+                    || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT;
+            if (!nav || event.getAction() != KeyEvent.ACTION_DOWN) return nav;
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                focusTile(lastFocused < COLUMNS ? lastFocused : 0);
+            } else if (key == KeyEvent.KEYCODE_DPAD_UP) {
+                // Move focus first: hiding a focused view would hand focus to a tile, which shows the pill again.
+                firstTopButton().requestFocus();
+                hideDockContinue();
+            }
+            return true;   // Left and Right stay on the pill
+        });
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        root.addView(continuePill, root.indexOfChild(glass), lp);
     }
 
     // ---- Continue watching poster behind Home (config.xml continue_backdrop) -------------------------------
@@ -2442,6 +2531,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 backdrop.animate().cancel();
                 backdrop.setImageBitmap(b);
                 backdrop.setVisibility(View.VISIBLE);
+                // The wallpaper's caption names the wallpaper, not this poster.
+                if (wallpaperPlayer != null) wallpaperPlayer.scrolledAway(true);
                 if (animations && !reducedMotion) backdrop.animate().alpha(1f).setDuration(300).start();
                 else backdrop.setAlpha(1f);
             });
@@ -2451,6 +2542,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void hideBackdrop() {
         backdropItem = null;
         if (backdrop == null || backdrop.getVisibility() != View.VISIBLE) return;
+        // The caption comes back unless the grid is scrolled away from the dock (the scroll listener's rule).
+        if (wallpaperPlayer != null) {
+            wallpaperPlayer.scrolledAway(grid.canScrollVertically(-1)
+                    && grid.computeVerticalScrollOffset() > Math.round(12 * density));
+        }
         backdrop.animate().cancel();
         Runnable gone = () -> {
             backdrop.setVisibility(View.GONE);
@@ -2483,8 +2579,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             List<ContinueWatching.Item> items = ContinueWatching.load(app);
             handler.post(() -> {
                 if (continueRow == null || isFinishing() || isDestroyed()) return;
+                continueItems = items;
                 continueRow.setItems(items);
                 updateTopBarDown();
+                // continue_on_dock: the focused dock app may have gained or lost its newest title.
+                View focused = getCurrentFocus();
+                if (getResources().getBoolean(R.bool.continue_on_dock) && focused != null
+                        && focused != continuePill && grid.findContainingItemView(focused) != null) {
+                    showDockContinue(lastFocused);
+                }
                 if (resumed && ContinueWatching.isHolding()) {
                     handler.removeCallbacks(reloadContinueRow);
                     handler.postDelayed(reloadContinueRow, ContinueWatching.HOLD_MS);
@@ -2736,6 +2839,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
             if (position < COLUMNS) {                      // dock row: the Continue watching row, else the top bar
+                if (continuePill != null && continuePill.getVisibility() == View.VISIBLE) {
+                    continuePill.requestFocus();
+                    grid.playSoundEffect(SoundEffectConstants.NAVIGATION_UP);
+                    return true;
+                }
                 if (continueRow == null || !continueRow.isShowing()) return false;
                 continueRow.focusCard();
                 grid.playSoundEffect(SoundEffectConstants.NAVIGATION_UP);

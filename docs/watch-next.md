@@ -106,3 +106,11 @@ With `continue_watching` on, `continue_backdrop` (a build setting in `config.xml
 card's poster behind Home at about 1280 px, darkened, over the wallpaper, and fades it out when focus leaves the row.
 It reads the same poster the card shows (local, or from the TV Posters add-on), so it makes no request of its own,
 and Home keeps only the poster on screen.
+
+## On the dock instead of a row (`continue_on_dock`)
+
+A build setting, off by default. With it on, the row of cards is never shown: when a dock app with a title in
+progress has focus, that app's most recently engaged title fills the screen behind Home (with `continue_backdrop`)
+and a "Continue watching" button with its name sits above the dock. Up from the app reaches the button and OK on it
+resumes the title through the app's own `intent_uri`; OK on the app itself still opens the app. An app with nothing
+in progress keeps the wallpaper.

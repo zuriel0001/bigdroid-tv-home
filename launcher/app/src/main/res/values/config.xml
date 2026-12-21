@@ -516,6 +516,10 @@
     <!-- With continue_watching, the focused card's poster fills the screen behind Home, darkened, over the
          wallpaper, and fades out when focus leaves the row. Only the poster on screen is kept. -->
     <bool name="continue_backdrop">true</bool>
+    <!-- With continue_watching, no row of cards: a focused dock app with a title in progress puts that title's
+         poster behind Home (with continue_backdrop) and a "Continue watching" button above the dock; Up from
+         the app reaches the button, OK on it resumes the title. OK on the app still opens the app. -->
+    <bool name="continue_on_dock">false</bool>
 
     <!-- Each team's next game in the F1 panel's place under the clock, rotating with the theme's F1 weekend: the package
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
