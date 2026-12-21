@@ -35,4 +35,5 @@ switch does nothing.
 `home_stops_apps` (a config.xml list, empty by default) names apps Home closes about three seconds after it comes
 back, with `ActivityManager.killBackgroundProcesses`: for an app that keeps playing hidden audio after Home and
 holds the decoders. Android only closes background processes, so an app on screen or with a foreground service
-(a visible notification) is left alone.
+(a visible notification) is left alone. Android 14 and later let an app close only its own background processes,
+so there the list has no effect (seen on BigdroidOS 3.0.3).

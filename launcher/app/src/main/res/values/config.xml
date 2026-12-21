@@ -525,9 +525,8 @@
     <bool name="sound_effects_off">true</bool>
     <!-- Apps Home closes a few seconds after it comes back, if they still run in the background (one that keeps
          playing hidden audio after Home). Android leaves an app on screen or with a foreground service alone.
-         Empty by default. -->
+         No effect on Android 14 and later, which let an app close only its own processes. Empty by default. -->
     <string-array name="home_stops_apps" translatable="false">
-        <item>com.sportzx.live</item>
     </string-array>
     <!-- With continue_watching, no row of cards: a focused dock app with a title in progress puts that title's
          poster behind Home (with continue_backdrop) and a "Continue watching" button above the dock; Up from
