@@ -16,7 +16,7 @@
     "app_library": true,
     "dock_title": false,
     "cinematic_art": 0,
-    "cinematic_scrim": 75,
+    "cinematic_scrim": 35,
     "cinematic_white_focus": true,
     "rows_below_dock": 0,
     "wallpaper_true_color": true
