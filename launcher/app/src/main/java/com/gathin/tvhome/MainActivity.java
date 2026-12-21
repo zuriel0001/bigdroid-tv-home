@@ -907,6 +907,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         btnLibraryTop.setVisibility(cfg.libraryButton && cfg.appLibrary ? View.VISIBLE : View.GONE);
         addTopBarApps(cfg.topBarApps, cfg.launchActions);
+        if (getResources().getBoolean(R.bool.music_button)) addMusicButton();
         iconOnlyButtons = cfg.iconOnlyButtons;
         topMenu = cfg.topMenu;
         wifiIconOnly = iconOnlyButtons && cfg.wifiLabelWidth <= 0;
@@ -1157,6 +1158,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         resumed = true;
         inFront = true;
+        refreshMusicButton();
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -2997,6 +2999,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** top_bar_apps buttons, in bar order. */
     private final List<View> topAppButtons = new ArrayList<>();
+    /** music_button: the round button that opens the music player used last; null while off. */
+    private TextView musicButton;
+    private android.content.res.ColorStateList musicIconTint;
 
     /**
      * Puts each top_bar_apps app in the top bar as a round pill with the app's own logo, left of the network pill.
@@ -3040,6 +3045,104 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             bar.addView(button, bar.indexOfChild(getResources().getBoolean(R.bool.rtl_menu_bar) ? btnVpn : btnWifi));
             topAppButtons.add(button);
         }
+    }
+
+    /** music_button: a round button beside the others; OK opens the last used player, holding OK lists them all. */
+    private void addMusicButton() {
+        ViewGroup bar = findViewById(R.id.topButtons);
+        musicButton = (TextView) getLayoutInflater().inflate(R.layout.top_app_button, bar, false);
+        musicButton.setId(View.generateViewId());
+        musicIconTint = musicButton.getCompoundDrawableTintList();
+        musicButton.setOnClickListener(v -> {
+            String last = MusicButton.last(this);
+            if (last == null) showMusicMenu();
+            else openMusicPlayer(last);
+        });
+        musicButton.setOnLongClickListener(v -> {
+            showMusicMenu();
+            return true;
+        });
+        // Just before the round buttons (reorder, library, settings); the Hebrew bar runs the other way.
+        boolean rtl = getResources().getBoolean(R.bool.rtl_menu_bar);
+        bar.addView(musicButton, rtl ? bar.indexOfChild(findViewById(R.id.btnSettings)) + 1 : bar.indexOfChild(btnReorder));
+        topAppButtons.add(musicButton);
+        refreshMusicButton();
+    }
+
+    /** The button wears the last used player's logo, or a music note before one is chosen. */
+    private void refreshMusicButton() {
+        if (musicButton == null) return;
+        String last = MusicButton.last(this);
+        PackageManager pm = getPackageManager();
+        int size = Math.round(22 * density);
+        if (last != null) {
+            try {
+                ApplicationInfo info = pm.getApplicationInfo(last, 0);
+                Drawable logo = info.loadIcon(pm);
+                logo.setBounds(0, 0, size, size);
+                musicButton.setCompoundDrawablesRelative(logo, null, null, null);
+                musicButton.setCompoundDrawableTintList(null);
+                musicButton.setContentDescription(getString(R.string.music_button_named, info.loadLabel(pm)));
+                return;
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Uninstalled since: the note again.
+            }
+        }
+        Drawable note = getDrawable(R.drawable.ic_music);
+        note.setBounds(0, 0, size, size);
+        musicButton.setCompoundDrawablesRelative(note, null, null, null);
+        musicButton.setCompoundDrawableTintList(musicIconTint);
+        musicButton.setContentDescription(getString(R.string.music_button));
+    }
+
+    private void openMusicPlayer(String pkg) {
+        Intent launch = MusicButton.launchIntent(getPackageManager(), pkg);
+        if (launch == null) {
+            refreshMusicButton();
+            return;
+        }
+        MusicButton.remember(this, pkg);
+        open(launch.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+    }
+
+    /** The players on the TV, the last used first and marked; choosing one opens it and makes it the button's. */
+    private void showMusicMenu() {
+        PackageManager pm = getPackageManager();
+        java.util.Set<String> players = MusicButton.players(this);
+        if (players.isEmpty()) {
+            Toast.makeText(this, R.string.no_music_player, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Map<String, String> labels = new HashMap<>();
+        Map<String, Drawable> logos = new HashMap<>();
+        for (String pkg : players) {
+            try {
+                ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
+                labels.put(pkg, info.loadLabel(pm).toString());
+                logos.put(pkg, info.loadIcon(pm));
+            } catch (PackageManager.NameNotFoundException ignored) {
+                labels.put(pkg, pkg);
+            }
+        }
+        String last = MusicButton.last(this);
+        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+        LinearLayout rows = panel.findViewById(R.id.rows);
+        PopupWindow popup = glassPopup(panel, (int) (240 * density));
+        for (String pkg : MusicButton.order(last, players, labels)) {
+            View row = addMenuRow(rows, popup, labels.get(pkg), logos.get(pkg), () -> {
+                openMusicPlayer(pkg);
+                refreshMusicButton();
+            });
+            if (pkg.equals(last)) {
+                TextView status = row.findViewById(R.id.status);
+                status.setText(R.string.music_last_used);
+                status.setVisibility(View.VISIBLE);
+            }
+        }
+        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        popup.setWidth(Math.max((int) (240 * density), panel.getMeasuredWidth()));
+        dropIn(popup, panel, musicButton, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
+        rows.getChildAt(0).requestFocus();
     }
 
     @Override public void onLibraryUp() {
@@ -4379,8 +4482,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void addSettingsMenuRow(LinearLayout rows, PopupWindow popup, int title, Runnable action) {
+        addMenuRow(rows, popup, getString(title), null, action);
+    }
+
+    /** A glass menu row: a title, and an app's logo in its own colours when one is given. */
+    private View addMenuRow(LinearLayout rows, PopupWindow popup, CharSequence title, Drawable logo, Runnable action) {
         View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
-        row.findViewById(R.id.icon).setVisibility(View.GONE);
+        ImageView icon = row.findViewById(R.id.icon);
+        if (logo == null) icon.setVisibility(View.GONE);
+        else {
+            icon.setImageDrawable(logo);
+            icon.setImageTintList(null);
+        }
         row.findViewById(R.id.dot).setVisibility(View.GONE);
         row.findViewById(R.id.status).setVisibility(View.GONE);
         ((TextView) row.findViewById(R.id.title)).setText(title);
@@ -4405,6 +4518,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return true;
         });
         rows.addView(row);
+        return row;
     }
 
     /**

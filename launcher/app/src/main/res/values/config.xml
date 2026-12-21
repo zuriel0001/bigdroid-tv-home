@@ -554,6 +554,9 @@
     <!-- A screensaver of the posters of what was watched (the TV's Watch Next list), one at a time with a slow zoom
          and crossfade, the title small at the bottom left and the time at the bottom right. Off by default; pick
          "Posters" as the screensaver once on. poster_dream_apps limits it to some apps; empty = every app. -->
+    <!-- A round music button in the top bar: OK opens the music player used last (it wears that app's logo), holding
+         OK lists every player on the TV to choose another. A player opened from a tile counts as used. Off by default. -->
+    <bool name="music_button">false</bool>
     <bool name="poster_dream">true</bool>
     <string-array name="poster_dream_apps" translatable="false">
         <item>org.drive_hunter</item>
