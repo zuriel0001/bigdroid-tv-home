@@ -1,0 +1,131 @@
+# My Android TV box (BigdroidOS 3.0.3, Allwinner, Android TV 14) - CleanYourTV notes
+
+Set up on 2026-12-20. Box IP at the time: 192.168.2.163 (check Settings > Network if it changed).
+Run every command below from this folder: C:\Users\zuriel\Desktop\cleanyourtv
+Network debugging must be ON on the box for any of them (Settings > Device Preferences > About > Build x7, then Developer options).
+
+## What was changed
+- 35 apps DISABLED (not deleted), in four lists in this folder:
+  1-telemetry-ads.txt, 2-factory-test.txt, 3-unused-preloads.txt, 4-vendor-and-owner-choice.txt
+- New home screen: com.gathin.tvhome. The stock launcher (com.google.android.tvlauncher) is disabled.
+- Keyboard: Gboard installed and set as default (voice typing via its mic key). Old keyboard still installed.
+- Kept on purpose: voice search (katniss), the three firmware updaters, remote pairing helpers, Play Store/Services.
+- Undo records (needed by restore): undo-records\ in this folder (keep them!). The restore tool looks for them at
+  C:\Users\zuriel\.cleanyourtv, which is a link to undo-records\. Each record's name is tied to this folder's path,
+  so if you move the cleanyourtv folder again, restore falls back to turning on every app in the list (still safe here,
+  none were off before). Copies of the original records: backups\bigdroid-xh728-2026-12-20\undo-records-original\
+- Full backup taken before any change: backups\bigdroid-xh728-2026-12-20\
+
+## Undo one batch (example: get Aptoide, APKPure, AirScreen, Miracast back)
+powershell -ExecutionPolicy Bypass -File tools\restore.ps1 -TvHost 192.168.2.163 mylists\bigdroid-xh728\4-vendor-and-owner-choice.txt
+
+## Get the old home screen back
+powershell -ExecutionPolicy Bypass -File tools\restore.ps1 -TvHost 192.168.2.163 -Stock com.google.android.tvlauncher mylists\bigdroid-xh728\1-telemetry-ads.txt
+
+## Re-enable a single app
+$env:TV_HOST='192.168.2.163'; tools\venv\Scripts\python.exe -I tools\tv.py 'pm enable <package.name>'
+
+## Change the dock
+On the TV: hold OK on any app tile > Add to dock / Move. Or edit dock_apps in
+launcher\app\src\main\res\values\config.xml, then:
+powershell -ExecutionPolicy Bypass -File launcher\build-and-install.ps1 -TvHost 192.168.2.163
+
+## Wallpaper / colours (no rebuild)
+powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost 192.168.2.163 themes\aurora     (see themes\ for more)
+
+## Security note
+This box accepts debugging connections WITHOUT asking (ro.adb.secure=0). Leave USB/Network debugging OFF
+except while making changes, then reboot and check: tools\venv\Scripts\python.exe -I tools\adb-closed.py 192.168.2.163
+## Voice typing fix (2026-12-21)
+Android was silencing the mic for Google's voice service (katniss) when Gboard called it. Fixed with:
+  appops set --uid com.google.android.katniss RECORD_AUDIO allow
+  appops set --uid com.google.android.inputmethod.latin RECORD_AUDIO allow
+Undo: same commands with "foreground" instead of "allow". Offline speech can't load on this box, so voice typing needs internet.
+
+## Debugging was switched OFF on 2026-12-21 (port 5555 checked closed after reboot)
+To make changes again: Settings > Device Preferences > About > press OK on Build 7 times,
+then Developer options > USB debugging ON. Switch it off again when done and reboot.
+
+## Theme: Glass with movie backdrops (2026-12-21)
+Theme folder: mylists\bigdroid-xh728\my-glass-theme (10 TMDB movie backdrops in wallpapers\, one every 30 min, titles in captions.txt).
+Originals: backups\movie-backdrops-originals. Source links: movie-backdrops-sources.txt. Personal use only.
+Change movies: replace the originals, rerun tools\wallpaper_prep.py ... --brightness 0.55, edit captions.txt, push with tools\theme.ps1.
+Back to the plain look: tools\theme.ps1 -TvHost 192.168.2.163 -Reset   (debugging must be on)
+
+## Continue watching row + poster background (2026-12-21)
+Launcher code is on the local git branch my-box (git log my-box): the tested row from burnhamrobertp/feature/continue-watching-row
+(gwiersma's row + fixes + TV Posters add-on), plus continue_backdrop (focused card's poster fills the screen).
+Apps seen publishing: Netfly (org.drive_hunter), Parky. Theme sets dock_title false so the row has room.
+Add-on: com.gathin.tvhome.posters (no icon, INTERNET only to fetch the posters the rows link to). Remove: pm uninstall com.gathin.tvhome.posters
+Rows off again: set continue_watching false in launcher config.xml and run launcher\build-and-install.ps1.
+
+## Update 2026-12-21 (later)
+- Movie wallpapers removed (theme back to Glass's own wallpaper); the downloaded photos went to the Recycle Bin.
+  The "Theme: Glass with movie backdrops" section above no longer applies.
+- No Continue watching row: continue_on_dock is on. A dock app with a title in progress shows that title's poster
+  behind Home and a "Continue watching" button above the dock (Up to reach it, OK to resume). Apps without one keep the wallpaper.
+
+## Voice switched OFF (2026-12-21) - it was killing the sound
+This box's sound driver loses the HDMI output after the microphone is used (log: "no mPlaybackDevices is active").
+Sound then stays dead and movies freeze until a restart. So nothing may open the mic:
+  pm disable-user --user 0 com.google.android.katniss            (Google voice search; remote mic + Gboard mic use it)
+  pm revoke com.google.android.inputmethod.latin android.permission.RECORD_AUDIO
+  appops set --uid com.google.android.katniss RECORD_AUDIO foreground      (undoes the voice fix above)
+  appops set --uid com.google.android.inputmethod.latin RECORD_AUDIO foreground
+Undo (voice back, sound bug back): pm enable com.google.android.katniss ; pm grant com.google.android.inputmethod.latin android.permission.RECORD_AUDIO
+If sound ever dies again: restart the box. Also leave SportzX with Back, not Home (it leaks sound channels in the background).
+
+## Dock: Continue watching for any app (2026-12-21)
+Any app you put on the dock shows its last-watched poster and a Continue button when focused, as long as the app
+writes Android TV's Watch Next list (Netfly and Parky do; NetMirror and SportzX don't, so they keep the wallpaper).
+Each app keeps its own newest title, up to 30 days old. Swap dock apps freely: nothing to set up per app.
+
+## Voice ON again, sound-safe (2026-12-21, replaces "Voice switched OFF" above)
+Real cause: Android TV Remote Service (com.google.android.tv.remote.service) carries the remote's voice through a
+virtual "remote submix" audio device; this box's sound driver then drops HDMI and the sound jams until a restart.
+Fix: that service is switched off, so the remote's mic goes through the box's own driver path instead:
+  pm disable-user --user 0 com.google.android.tv.remote.service   (also rolled back to factory 5.2 with uninstall-system-updates)
+  pm enable com.google.android.katniss ; pm grant com.google.android.inputmethod.latin android.permission.RECORD_AUDIO
+  appops set --uid com.google.android.katniss RECORD_AUDIO allow ; appops set --uid com.google.android.inputmethod.latin RECORD_AUDIO allow
+Works: hold the remote's mic button = voice search, sound keeps playing. Remote buttons work as before.
+Does not work: voice TYPING into the on-screen keyboard (only the Remote Service could start the remote's mic for it).
+May not work: controlling the TV from the Google TV phone app.
+Undo (voice typing back, sound bug back): pm enable com.google.android.tv.remote.service
+
+## Voice typing helper tried and removed (2026-12-21)
+The launcher's voice_typing_key helper (remote mic button presses the keyboard's mic) cannot run on this firmware:
+BigdroidOS switches off every accessibility helper each time an app starts ("enableNfxAccessibility false").
+It is off again in this box's build. Voice search with the remote still works with the sound safe.
+
+## FINAL voice setup (2026-12-21, replaces the voice sections above)
+Android TV Remote Service is ON again (factory 5.2, Play Store update removed): voice typing into the keyboard and
+in-app voice search work. System sounds (menu clicks) are OFF: settings put system sound_effects_enabled 0
+Why: while the remote's mic is in use and for ~30-60 s after, the Allwinner sound driver has no HDMI output
+(Remote Service's virtual mic device). A sound that starts in that window can get stuck and jam all sound until a
+restart. Menu clicks were what jammed it; with them off, Test 2 (voice typing, wait, then a movie) kept its sound.
+RULE: after using the mic, wait about a minute before starting a video. If sound ever dies: restart the box.
+Tried and failed: sleep/wake, pausing, surround-format toggle (made the driver drop HDMI until restart),
+accessibility voice-typing helper (firmware switches helpers off on every app start).
+Undo: settings put system sound_effects_enabled 1 ; sound-safe-but-no-typing: pm disable-user --user 0 com.google.android.tv.remote.service
+
+## How to voice-type in apps (2026-12-21)
+Works in every app tested: with the on-screen keyboard open, press Up to the round mic key at the top of the
+keyboard, press OK once (no holding), speak. Tested in Parky; the remote's own mic button also types in Netfly,
+but in Parky it opens Google search instead. One tap or a hold makes no difference. Still wait about a minute
+after speaking before starting a video (see FINAL voice setup above).
+Test 3 (2026-12-21): movie started inside the mic window = no sound; pausing/playing does not revive it (the stuck
+output never processes the pause). The wait cannot be removed on this firmware; only a restart revives it.
+Click sounds: this firmware has no System sounds switch in Settings and turns sound_effects_enabled back to 1 at
+every startup (written by "android"). The Home-app fix to switch it off at startup was offered and declined.
+After a restart, re-run over ADB if wanted: settings put system sound_effects_enabled 0
+
+### Click sounds: now switched off by Home (2026-12-21)
+
+The launcher's `sound_effects_off` switch is on for this box. Home turns `sound_effects_enabled` back to 0 every
+time it comes to the front, so the firmware's reset at boot no longer sticks. It needs "Modify system settings",
+granted once over ADB with `appops set com.gathin.tvhome WRITE_SETTINGS allow`. That grant survives reinstalls
+of the same signed build; after a factory reset, run it again. Checked after a restart: value 0, set by
+com.gathin.tvhome.
+
+Closing SportzX from Home (`home_stops_apps`) does not work on this box. Android 14 lets an app close only its own
+background processes, and SportzX also keeps a foreground service running. Leave SportzX with Back, not Home.
