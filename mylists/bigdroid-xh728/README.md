@@ -129,3 +129,11 @@ com.gathin.tvhome.
 
 Closing SportzX from Home (`home_stops_apps`) does not work on this box. Android 14 lets an app close only its own
 background processes, and SportzX also keeps a foreground service running. Leave SportzX with Back, not Home.
+
+### Time zone and weather (2026-12-21)
+
+- The box came set to Asia/Shanghai (UTC+8). Set to Africa/Accra over ADB (`cmd alarm set-timezone Africa/Accra`);
+  automatic network time stays on.
+- Weather under the clock: the Weather add-on (`addons/weather`, io.github.sumyabazar1.weather) is installed and
+  the launcher's `weather_line` names it. City: New Abirem, Eastern Region (Open-Meteo spells it so; "New Abiem"
+  finds nothing). Change it in the Weather app with Change city.
