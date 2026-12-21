@@ -198,8 +198,8 @@ The [TV Posters](../addons/README.md) add-on implements this.
 ## Music button (`music_button`)
 
 With `music_button` on (config.xml, off by default) the top bar gets one more round button, just before the round
-ones. It wears the logo of the music player used last and opens it with OK; before any is chosen it shows a music
-note and OK lists the players. Holding OK always lists them: every app that says it plays music (the music category,
+ones, a music note. OK lists the players, the one used last first and already highlighted, so a second OK plays
+it; holding OK opens that one without the list. The list holds every app that says it plays music (the music category,
 MediaStore's music player action, or opening an audio file), the well-known streaming apps (Spotify, YouTube Music,
-Audiomack, Boomplay, Deezer, TIDAL, SoundCloud, TuneIn and more) and YouTube, the last used first and marked. A player
-opened from a tile or the app library becomes the last used too, so the button follows what is actually played.
+Audiomack, Boomplay, Deezer, TIDAL, SoundCloud, TuneIn and more) and YouTube, the last used marked. A player opened from a tile or the app library becomes the last used too, so the
+list follows what is actually played.

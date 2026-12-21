@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * music_button (config.xml): the ♪ button in the top bar. OK opens the music player used last; holding OK lists the
- * players to choose another. Opening a player any other way from Home (a tile, the dock) makes it the last used too.
+ * music_button (config.xml): the ♪ button in the top bar. OK lists the music players, the one used last first; holding
+ * OK opens that one straight away. Opening a player any other way from Home (a tile, the dock) makes it the last used too.
  * A player is an app that says it plays music (the music category, MediaStore's music player action, or opening an
  * audio file), or one of the well-known streaming apps.
  */

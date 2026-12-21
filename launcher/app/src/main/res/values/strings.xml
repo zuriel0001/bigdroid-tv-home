@@ -47,9 +47,8 @@
     <string name="dream_name">Clock</string>
     <string name="poster_dream_name">Posters</string>
     <string name="music_button">Music</string>
-    <string name="music_button_named">Music: %1$s</string>
     <string name="music_last_used">Last used</string>
-    <string name="no_music_player">No music app is installed. Get one from the Play Store, then hold OK on the music button to pick it.</string>
+    <string name="no_music_player">No music app is installed. Get one from the Play Store, then pick it from the music button.</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN off</string>
     <string name="home_settings">Choose default home</string>
