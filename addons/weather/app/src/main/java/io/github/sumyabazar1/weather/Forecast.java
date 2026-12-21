@@ -109,6 +109,30 @@ final class Forecast {
         return out;
     }
 
+    /** The weather now alone, for the launcher's line under the clock (NowProvider). */
+    static final class Now {
+        final double tempC;
+        final int code;
+        final boolean day;
+
+        Now(double tempC, int code, boolean day) {
+            this.tempC = tempC;
+            this.code = code;
+            this.day = day;
+        }
+    }
+
+    /** Only the current reading: one small request, no forecast days and no air quality. */
+    static Now now(double latitude, double longitude) throws IOException, JSONException {
+        String where = String.format(Locale.ROOT, "latitude=%.4f&longitude=%.4f", latitude, longitude);
+        JSONObject current = get("https://api.open-meteo.com/v1/forecast?" + where + "&models=icon_seamless"
+                + "&current=temperature_2m,relative_humidity_2m,weather_code,is_day&timezone=auto")
+                .getJSONObject("current");
+        double temp = current.getDouble("temperature_2m");
+        int code = snowIfCold(current.getInt("weather_code"), temp, current.getDouble("relative_humidity_2m"));
+        return new Now(temp, code, current.getInt("is_day") == 1);
+    }
+
     /** Days after today to show: the option, kept between {@link #MIN_DAYS} and {@link #MAX_DAYS}. */
     static int forecastDays(int wanted) {
         return Math.max(MIN_DAYS, Math.min(MAX_DAYS, wanted));

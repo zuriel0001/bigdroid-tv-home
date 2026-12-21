@@ -18,6 +18,14 @@ sky-blue glow; on any other Android TV home it is an ordinary app.
 - It reads Open-Meteo only while the page is on screen, every 30 minutes, or 5 minutes after a failure.
 - Degrees Celsius by default (Fahrenheit is an option below); English or French words, with the TV's language; day names follow the TV's language.
 
+## Under the clock on Home
+
+With the launcher's `weather_line` key set to `io.github.sumyabazar1.weather`, Home shows the weather now under
+its clock: "31°C  Partly cloudy · Accra", in the page's unit and the TV's language. The add-on answers Home from
+a small read-only provider (`NowProvider`, contract in [docs/modules.md](../../docs/modules.md)). There is still
+no background service: when Home asks and the reading is over 30 minutes old, the add-on fetches the current
+weather once (temperature and sky only) and Home updates when it lands. Choose the city on the page first.
+
 ## Options
 
 Open **Weather settings** beside **Change city** at the bottom of the page. Use Up/Down and OK to change

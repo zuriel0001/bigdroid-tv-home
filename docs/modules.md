@@ -151,6 +151,29 @@ the `game_day` key (`config.xml` or a theme); there is no card prompt for it.
 
 The [Game Day](../addons/README.md) add-on implements this from calendar links the person adds.
 
+## The weather under the clock (weather_line)
+
+An app can hand Home the weather now, which the launcher shows on one line under the clock: "31°C  Partly
+cloudy · Accra". The launcher only reads and never goes online. The owner opts in by naming the app's package in
+the `weather_line` key (`config.xml`).
+
+1. Name a read-only content provider in a `meta-data` on your `<application>`:
+
+   ```xml
+   <meta-data android:name="com.gathin.tvhome.weather" android:value="com.example.weather.now" />
+   <provider android:name=".NowProvider" android:authorities="com.example.weather.now" android:exported="true" />
+   ```
+
+   The provider must belong to the package the owner named; the launcher ignores an authority another app holds.
+2. Answer a query on `content://<authority>/now` with one row: `temperature` (integer, already in the unit
+   shown), `unit` (text, "C" or "F"), `sky` (text, in the TV's language), `place` (text) and `updated_ms`
+   (integer, epoch milliseconds of the reading). An empty cursor, or a reading over three hours old, hides the line.
+3. Call `notifyChange` on that URI when the reading changes. The launcher queries when Home comes back, when Home
+   is pressed on Home, every 15 minutes while it stays on screen, and on each change; it watches only while Home
+   is on screen. Fetch when asked and the reading has aged, rather than in a background service.
+
+The [Weather](../addons/weather/README.md) add-on implements this.
+
 ## Posters for the Continue watching row (com.gathin.tvhome.posters)
 
 Most apps give their Watch Next rows `https://` posters, which the launcher cannot fetch without `INTERNET`. An app

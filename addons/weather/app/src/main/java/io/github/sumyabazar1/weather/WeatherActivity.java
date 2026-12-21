@@ -355,6 +355,8 @@ public final class WeatherActivity extends Activity {
                             .putLong("lat", Double.doubleToRawLongBits(p.latitude))
                             .putLong("lon", Double.doubleToRawLongBits(p.longitude))
                             .apply();
+                    // Home's line under the clock (NowProvider) reads the new city.
+                    getContentResolver().notifyChange(NowProvider.URI, null);
                     lastReport = null;
                     shown = false;
                     content.setVisibility(View.INVISIBLE);
