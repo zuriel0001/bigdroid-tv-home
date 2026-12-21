@@ -67,6 +67,7 @@ EXEMPT = {
     "continue_watching": "docs/watch-next.md: a build setting, as the row needs READ_TV_LISTINGS granted at install",
     "continue_backdrop": "docs/watch-next.md: a build setting that goes with continue_watching",
     "continue_on_dock": "docs/watch-next.md: a build setting that goes with continue_watching",
+    "voice_typing_key": "docs/voice-typing.md: a build setting that enables an accessibility helper",
 }
 # Where each exempt key is read, so an exemption only lasts while the page it points to is still right.
 EXEMPT_READERS = {
@@ -75,6 +76,7 @@ EXEMPT_READERS = {
     "continue_watching": ("MainActivity.java", "R.bool.continue_watching"),
     "continue_backdrop": ("MainActivity.java", "R.bool.continue_backdrop"),
     "continue_on_dock": ("MainActivity.java", "R.bool.continue_on_dock"),
+    "voice_typing_key": ("VoiceTypingService.java", "R.bool.voice_typing_key"),
 }
 
 

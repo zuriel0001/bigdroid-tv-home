@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- voice_typing_key (VoiceTypingService): voice keys plus the keyboard's window, to press its mic. No event types,
+     so the system never sends accessibility events; window content is read only when a voice key arrives, and only
+     the input method's window is looked at. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestFilterKeyEvents|flagRetrieveInteractiveWindows"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/voice_typing_description" />

@@ -159,4 +159,6 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+    <string name="voice_typing_name">Voice typing with the remote</string>
+    <string name="voice_typing_description">While the on-screen keyboard shows, the remote\'s voice button presses the keyboard\'s mic so you can type by voice. It looks only at the keyboard, and only when the voice button is pressed.</string>
 </resources>

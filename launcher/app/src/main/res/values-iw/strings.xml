@@ -153,4 +153,6 @@
     <string name="clock_format_system">מערכת</string>
     <string name="clock_format_12">12 שעות</string>
     <string name="clock_format_24">24 שעות</string>
+    <string name="voice_typing_name">הקלדה קולית עם השלט</string>
+    <string name="voice_typing_description">כשהמקלדת שעל המסך פתוחה, לחצן הקול של השלט לוחץ על המיקרופון של המקלדת כדי להקליד בקול.</string>
 </resources>
