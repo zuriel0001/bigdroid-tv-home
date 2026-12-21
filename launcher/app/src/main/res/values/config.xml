@@ -542,7 +542,7 @@
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
          Empty = off: nothing is read or watched. The launcher only reads what the add-on publishes and never goes
          online. A theme can set "game_day". -->
-    <string name="game_day" translatable="false"></string>
+    <string name="game_day" translatable="false">io.github.justinnewman.gameday</string>
     <!-- The weather now on one line under the clock ("31°C  Partly cloudy · Accra"): the package of an add-on
          that publishes it (the Weather add-on: io.github.sumyabazar1.weather; contract in docs/modules.md).
          Empty = off. The launcher only reads and never goes online; the add-on fetches. -->
