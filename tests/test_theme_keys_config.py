@@ -71,6 +71,8 @@ EXEMPT = {
     "sound_effects_off": "docs/voice-typing.md: a build setting that needs a permission granted over adb",
     "weather_line": "docs/modules.md: a build setting naming the add-on that publishes the weather",
     "game_day_line": "docs/modules.md: a build setting that goes with game_day",
+    "poster_dream": "docs/watch-next.md: a build setting that turns on a screensaver",
+    "poster_dream_apps": "docs/watch-next.md: a build setting, the apps whose posters the screensaver shows",
     "home_stops_apps": "docs/voice-typing.md: a build setting, a list of apps to close in the background",
     "voice_typing_key": "docs/voice-typing.md: a build setting that enables an accessibility helper",
 }
@@ -85,6 +87,8 @@ EXEMPT_READERS = {
     "sound_effects_off": ("MainActivity.java", "R.bool.sound_effects_off"),
     "weather_line": ("MainActivity.java", "R.string.weather_line"),
     "game_day_line": ("MainActivity.java", "R.bool.game_day_line"),
+    "poster_dream": ("PosterDream.java", "R.bool.poster_dream"),
+    "poster_dream_apps": ("PosterDream.java", "R.array.poster_dream_apps"),
     "home_stops_apps": ("MainActivity.java", "R.array.home_stops_apps"),
     "voice_typing_key": ("VoiceTypingService.java", "R.bool.voice_typing_key"),
 }

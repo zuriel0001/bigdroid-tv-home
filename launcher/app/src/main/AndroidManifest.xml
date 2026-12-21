@@ -227,6 +227,20 @@
             </intent-filter>
         </service>
 
+        <!-- Poster screensaver (poster_dream, off by default): the posters of what was watched. Pick it in Settings, or
+             `settings put secure screensaver_components com.gathin.tvhome/.PosterDream` over adb. -->
+        <service
+            android:name=".PosterDream"
+            android:label="@string/poster_dream_name"
+            android:enabled="@bool/poster_dream"
+            android:exported="true"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <!-- tools/theme.sh writes the theme through this where the shell can't reach Android/data;
              see ThemeProvider. WRITE_SECURE_SETTINGS: the adb shell has it, ordinary apps don't. -->
         <provider

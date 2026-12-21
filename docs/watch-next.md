@@ -123,3 +123,14 @@ in progress keeps the wallpaper.
 With `continue_on_dock` the list is built per app instead of per show: each app keeps its newest title (no cap of
 ten across all apps, so an app on the dock is never pushed out by another app's long list), and titles stay for 30 days
 instead of 7. Only apps that write Watch Next rows can have one; an app that does not keeps the wallpaper.
+
+## Posters as the screensaver (`poster_dream`)
+
+With `poster_dream` on (config.xml, off by default) the launcher has a second screensaver, **Posters**: every title
+in the TV's Watch Next list that has a poster, one per show, shuffled, each for 12 seconds with a slow zoom and a
+1.5 second crossfade. The title (and episode, when the app gives one) sits small at the bottom left, the time at the
+bottom right, over a shade that covers only the bottom of the picture. A portrait poster is shown whole in the
+middle over a blurred, dimmed copy of itself, instead of being cropped and stretched to the screen. `poster_dream_apps`
+limits it to some apps (empty: every app). With no poster to show it is the clock screensaver. It reads only what
+the apps published, offline like the rest of the launcher. Make it the screensaver in Settings, or over adb:
+`settings put secure screensaver_components com.gathin.tvhome/.PosterDream`.

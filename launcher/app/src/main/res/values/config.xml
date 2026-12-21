@@ -551,6 +551,12 @@
          and when; a countdown within a day; "Live now" during it) instead of the panel above the dock. Off by
          default. -->
     <bool name="game_day_line">false</bool>
+    <!-- A screensaver of the posters of what was watched (the TV's Watch Next list), one at a time with a slow zoom
+         and crossfade, the title small at the bottom left and the time at the bottom right. Off by default; pick
+         "Posters" as the screensaver once on. poster_dream_apps limits it to some apps; empty = every app. -->
+    <bool name="poster_dream">false</bool>
+    <string-array name="poster_dream_apps" translatable="false">
+    </string-array>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100

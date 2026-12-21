@@ -153,6 +153,44 @@ final class ContinueWatching {
         return shown;
     }
 
+    /**
+     * poster_dream: every title with a poster from these apps (all apps when empty), newest first, one per show, at
+     * any age. Read only; it leaves the row's state (holdVanished) alone.
+     */
+    static List<Item> withPosters(Context context, Set<String> apps) {
+        List<Item> items = new ArrayList<>();
+        boolean posterFetcher = hasPosterFetcher(context);
+        try (Cursor c = context.getContentResolver().query(TvContract.WatchNextPrograms.CONTENT_URI, COLUMNS, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                String pkg = str(c, TvContract.WatchNextPrograms.COLUMN_PACKAGE_NAME);
+                if (pkg == null || (!apps.isEmpty() && !apps.contains(pkg))) continue;
+                if (lng(c, TvContract.WatchNextPrograms.COLUMN_BROWSABLE, 1) == 0) continue;
+                String title = str(c, TvContract.WatchNextPrograms.COLUMN_TITLE);
+                String poster = str(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI);
+                if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
+                String uri = posterUri(poster, posterFetcher);
+                if (title == null || title.isEmpty() || uri == null) continue;
+                items.add(new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI), -1f,
+                        uri, lng(c, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, 0)));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Watch Next not readable for the poster screensaver: " + e);
+        }
+        return onePerShow(items);
+    }
+
+    /** Newest first, one per show (its newest row), no cap. */
+    static List<Item> onePerShow(List<Item> items) {
+        List<Item> sorted = new ArrayList<>(items);
+        Collections.sort(sorted, (a, b) -> Long.compare(b.engaged, a.engaged));
+        List<Item> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (Item item : sorted) {
+            if (seen.add(item.pkg + '\n' + item.title)) out.add(item);
+        }
+        return out;
+    }
+
     /** Newest first, one card per show (its newest row: some apps keep a row per episode), MAX_ITEMS at most. */
     static List<Item> newestPerShow(List<Item> items) {
         List<Item> sorted = new ArrayList<>(items);
