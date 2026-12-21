@@ -2347,9 +2347,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void setUpContinueRow() {
         if (!getResources().getBoolean(R.bool.continue_watching) || !dockRow || singleRow) return;
         continueRow = new ContinueRow(this, new ContinueRow.Host() {
-            @Override public void onRowFocused() {
+            @Override public void onRowFocused(ContinueWatching.Item item) {
                 hideGlass();
                 hideHero();
+                showBackdrop(item);
+            }
+
+            @Override public void onRowBlurred() {
+                hideBackdrop();
             }
 
             @Override public void onRowUp() {
@@ -2399,6 +2404,63 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             float heroTop = dockTop - 40 * density - hero.getHeight();
             continueRow.setFits(rowBottom <= heroTop);
         });
+    }
+
+    // ---- Continue watching poster behind Home (config.xml continue_backdrop) -------------------------------
+
+    /** Full screen behind the clock and the dock, over the wallpaper; created on first use. */
+    private ImageView backdrop;
+    /** The item whose poster is wanted on screen now: a load that finishes for another one is dropped. */
+    private ContinueWatching.Item backdropItem;
+
+    private void showBackdrop(ContinueWatching.Item item) {
+        if (!getResources().getBoolean(R.bool.continue_backdrop) || item.posterUri == null) {
+            hideBackdrop();
+            return;
+        }
+        if (item == backdropItem) return;
+        backdropItem = item;
+        if (backdrop == null) {
+            backdrop = new ImageView(this);
+            backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            // Darkened so the clock, the row's titles and the dock stay readable on a bright poster.
+            backdrop.setColorFilter(Color.rgb(140, 140, 140), android.graphics.PorterDuff.Mode.MULTIPLY);
+            backdrop.setAlpha(0f);
+            backdrop.setVisibility(View.GONE);
+            root.addView(backdrop, root.indexOfChild(heroArt) + 1, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            Bitmap b = ContinueWatching.loadBackdrop(app, item);
+            runOnUiThread(() -> {
+                if (backdrop == null || item != backdropItem || isFinishing() || isDestroyed()) return;
+                if (b == null) {
+                    hideBackdrop();
+                    return;
+                }
+                backdrop.animate().cancel();
+                backdrop.setImageBitmap(b);
+                backdrop.setVisibility(View.VISIBLE);
+                if (animations && !reducedMotion) backdrop.animate().alpha(1f).setDuration(300).start();
+                else backdrop.setAlpha(1f);
+            });
+        }, "continue-backdrop").start();
+    }
+
+    private void hideBackdrop() {
+        backdropItem = null;
+        if (backdrop == null || backdrop.getVisibility() != View.VISIBLE) return;
+        backdrop.animate().cancel();
+        Runnable gone = () -> {
+            backdrop.setVisibility(View.GONE);
+            backdrop.setImageDrawable(null);   // let the bitmap go: only the one on screen is kept
+        };
+        if (animations && !reducedMotion) backdrop.animate().alpha(0f).setDuration(250).withEndAction(gone).start();
+        else {
+            backdrop.setAlpha(0f);
+            gone.run();
+        }
     }
 
     private void watchWatchNext(boolean on) {

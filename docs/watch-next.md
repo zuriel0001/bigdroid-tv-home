@@ -99,3 +99,10 @@ publishing app's icon. A row's `intent_uri` is only followed when it points at t
   opened, and when it opens or closes it deletes all its rows and writes them again a second or two later. So
   the row takes the table's changes while Home is up, and an app whose rows all vanish keeps its last cards for
   ten seconds. Peacock files films as season 0, episode 0, which the card leaves out.
+
+## Poster behind Home (`continue_backdrop`)
+
+With `continue_watching` on, `continue_backdrop` (a build setting in `config.xml`, off by default) puts the focused
+card's poster behind Home at about 1280 px, darkened, over the wallpaper, and fades it out when focus leaves the row.
+It reads the same poster the card shows (local, or from the TV Posters add-on), so it makes no request of its own,
+and Home keeps only the poster on screen.

@@ -34,7 +34,11 @@ import java.util.List;
 final class ContinueRow extends LinearLayout {
 
     interface Host {
-        void onRowFocused();
+        /** A card took focus; item is the one it shows (continue_backdrop puts its poster behind Home). */
+        void onRowFocused(ContinueWatching.Item item);
+
+        /** Focus left the row for good (to the dock, the top bar or elsewhere). */
+        void onRowBlurred();
 
         void onRowUp();
 
@@ -323,7 +327,10 @@ final class ContinueRow extends LinearLayout {
             // the glass and the title back.
             if (focused) {
                 lastIndex = index;
-                host.onRowFocused();
+                host.onRowFocused(item);
+            } else {
+                // Moving along the row passes focus card to card: only a move out of the row counts.
+                post(() -> { if (!hasFocus()) host.onRowBlurred(); });
             }
         });
         card.setOnClickListener(v -> host.onRowOpen(item));

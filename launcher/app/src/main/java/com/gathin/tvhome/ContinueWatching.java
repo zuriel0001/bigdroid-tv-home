@@ -262,7 +262,20 @@ final class ContinueWatching {
         return true;
     }
 
+    /** Behind Home (continue_backdrop): about 1280 px wide, under the 1920 px cap. */
+    private static final int BACKDROP_PX = 1280;
+
+    /** Off the main thread: the item's poster at backdrop size, or null when it has none. Not cached: Home keeps
+     *  only the one on screen, and the poster add-on keeps the file, so a second read is local. */
+    static Bitmap loadBackdrop(Context context, Item item) {
+        return item.posterUri == null ? null : decode(context.getContentResolver(), item.posterUri, BACKDROP_PX);
+    }
+
     private static Bitmap decode(ContentResolver cr, String uri) {
+        return decode(cr, uri, POSTER_PX);
+    }
+
+    private static Bitmap decode(ContentResolver cr, String uri, int targetPx) {
         Uri u = Uri.parse(uri);
         try {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
@@ -273,7 +286,7 @@ final class ContinueWatching {
             }
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = 1;
-            while (bounds.outWidth / (opts.inSampleSize * 2) >= POSTER_PX) opts.inSampleSize *= 2;
+            while (bounds.outWidth / (opts.inSampleSize * 2) >= targetPx) opts.inSampleSize *= 2;
             opts.inPreferredConfig = Bitmap.Config.RGB_565;   // half the memory, posters have no alpha
             try (InputStream in = cr.openInputStream(u)) {
                 return in == null ? null : BitmapFactory.decodeStream(in, null, opts);
