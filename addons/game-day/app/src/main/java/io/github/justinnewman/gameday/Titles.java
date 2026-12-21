@@ -9,7 +9,8 @@ import java.util.regex.Pattern;
 /**
  * What the panel says for a calendar entry: its top line ("Minnesota Wild at Dallas Stars", always away first) and
  * the word in front of the countdown. Calendars write games in a few ways: "Away @ Home" and "Away at Home" put the
- * away side first, "Home vs Away" and "Home v Away" the home side. Anything else is shown as its own title.
+ * away side first, "Home vs Away" and "Home v Away" the home side. In a team sport, "Home - Away" (one dash, the
+ * European fixture lists' way) is a game too, shown as "Home v Away". Anything else is shown as its own title.
  */
 final class Titles {
     private static final String STARTS = "Starts";
@@ -39,6 +40,44 @@ final class Titles {
         return split(core(cleaned));
     }
 
+    /** {away, home} as {@link #matchup(String)}, plus "Home - Away" in a team sport. */
+    static String[] matchup(String cleaned, Sport sport) {
+        String[] sides = matchup(cleaned);
+        if (sides != null || cleaned == null || sport == null || !sport.team()) return sides;
+        return dashed(cleaned);
+    }
+
+    /**
+     * As {@link #topLine(String, String)}, and in a team sport "Home - Away" reads "Home v Away", home first as the
+     * calendar wrote it ("Manchester United - Nottingham Forest [FA]" is "Manchester United v Nottingham Forest [FA]").
+     */
+    static String topLine(String title, String calendarName, Sport sport) {
+        String cleaned = clean(title);
+        if (!cleaned.isEmpty() && matchup(cleaned) == null && sport != null && sport.team()) {
+            String[] sides = dashed(cleaned);
+            if (sides != null) return sides[1] + " v " + sides[0] + cleaned.substring(bare(cleaned).length());
+        }
+        return topLine(title, calendarName);
+    }
+
+    /** "Home - Away" with exactly one dash: {away, home}; else null. */
+    private static String[] dashed(String cleaned) {
+        String b = bare(cleaned);
+        int dash = b.indexOf(" - ");
+        if (dash <= 0 || b.indexOf(" - ", dash + 3) >= 0) return null;
+        String[] sides = sides(b, dash, 3);
+        return sides == null ? null : new String[] {sides[1], sides[0]};
+    }
+
+    /** The title without a trailing "(...)" or "[...]". */
+    private static String bare(String cleaned) {
+        if (cleaned.endsWith(")") || cleaned.endsWith("]")) {
+            int open = cleaned.lastIndexOf(cleaned.endsWith(")") ? " (" : " [");
+            if (open > 0) return cleaned.substring(0, open);
+        }
+        return cleaned;
+    }
+
     /** "Away at Home" plus any trailing decoration; the cleaned title when it is not a game; else the calendar's name. */
     static String topLine(String title, String calendarName) {
         String cleaned = clean(title);
@@ -56,7 +95,7 @@ final class Titles {
      */
     static String word(Sport sport, String title) {
         String cleaned = clean(title);
-        if (matchup(cleaned) != null) return sport.word();
+        if (matchup(cleaned, sport) != null) return sport.word();
         if (sport.team()) return STARTS;
         if (SESSION.matcher(cleaned).find()) return STARTS;
         return sport.word();

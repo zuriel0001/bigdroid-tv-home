@@ -70,6 +70,7 @@ EXEMPT = {
     "continue_backdrop_clear": "docs/watch-next.md: a build setting that goes with continue_backdrop",
     "sound_effects_off": "docs/voice-typing.md: a build setting that needs a permission granted over adb",
     "weather_line": "docs/modules.md: a build setting naming the add-on that publishes the weather",
+    "game_day_line": "docs/modules.md: a build setting that goes with game_day",
     "home_stops_apps": "docs/voice-typing.md: a build setting, a list of apps to close in the background",
     "voice_typing_key": "docs/voice-typing.md: a build setting that enables an accessibility helper",
 }
@@ -83,6 +84,7 @@ EXEMPT_READERS = {
     "continue_backdrop_clear": ("MainActivity.java", "R.bool.continue_backdrop_clear"),
     "sound_effects_off": ("MainActivity.java", "R.bool.sound_effects_off"),
     "weather_line": ("MainActivity.java", "R.string.weather_line"),
+    "game_day_line": ("MainActivity.java", "R.bool.game_day_line"),
     "home_stops_apps": ("MainActivity.java", "R.array.home_stops_apps"),
     "voice_typing_key": ("VoiceTypingService.java", "R.bool.voice_typing_key"),
 }

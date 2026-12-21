@@ -227,6 +227,11 @@ final class GameDay {
      * language; the time follows the clock's 12 or 24 hours, as the F1 session times do.
      */
     static String when(long startMs, String datePattern, boolean is24, Locale locale, ZoneId zone) {
+        return whenAsWritten(startMs, datePattern, is24, locale, zone).toUpperCase(locale);
+    }
+
+    /** As {@link #when}, in the formatter's own case ("Sun 27 Dec · 4:30 PM"), for game_day_line. */
+    static String whenAsWritten(long startMs, String datePattern, boolean is24, Locale locale, ZoneId zone) {
         String time = is24 ? "HH:mm" : "h:mm a";
         String date = datePattern.replace("EEEE", "EEE").replace("MMMM", "MMM").replace("LLLL", "LLL")
                 .replaceAll(" {2,}", " ").trim();
@@ -236,6 +241,6 @@ final class GameDay {
         } catch (IllegalArgumentException badPattern) {
             f = DateTimeFormatter.ofPattern("EEE d MMM '·' " + time, locale);
         }
-        return f.withZone(zone).format(Instant.ofEpochMilli(startMs)).toUpperCase(locale);
+        return f.withZone(zone).format(Instant.ofEpochMilli(startMs));
     }
 }

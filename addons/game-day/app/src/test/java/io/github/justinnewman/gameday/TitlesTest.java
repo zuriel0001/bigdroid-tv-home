@@ -71,4 +71,22 @@ public class TitlesTest {
                 "🏒 Minnesota Wild @ Dallas Stars", "🏒 Colorado Avalanche @ Minnesota Wild", "🏒 2027 NHL Draft")));
         assertNull(Titles.likelyTeam(Collections.singletonList("🏒 2027 NHL Draft")));
     }
+
+    @Test
+    public void dashedFixturesInTeamSports() {
+        assertEquals("Manchester United v Nottingham Forest",
+                Titles.topLine("Manchester United - Nottingham Forest", "Man Utd", Sport.SOCCER));
+        assertEquals("Chelsea v Manchester United [FA]",
+                Titles.topLine("Chelsea - Manchester United [FA]", "Man Utd", Sport.SOCCER));
+        assertEquals("Kickoff", Titles.word(Sport.SOCCER, "Manchester United - Nottingham Forest"));
+        assertArrayEquals(new String[] {"Nottingham Forest", "Manchester United"},
+                Titles.matchup("Manchester United - Nottingham Forest", Sport.SOCCER));
+        // A vs title keeps its own way, and its " - League" stays decoration.
+        assertEquals("Portland Thorns at Utah Royals - NWSL",
+                Titles.topLine("Utah Royals vs. Portland Thorns - NWSL", "x", Sport.SOCCER));
+        // Not a team sport, or two dashes: not a game.
+        assertEquals("Mexico City Grand Prix - Qualifying",
+                Titles.topLine("Mexico City Grand Prix - Qualifying", "F1", Sport.MOTOR_LIGHTS));
+        assertNull(Titles.matchup("Season opener - Fan day - Old Trafford", Sport.SOCCER));
+    }
 }

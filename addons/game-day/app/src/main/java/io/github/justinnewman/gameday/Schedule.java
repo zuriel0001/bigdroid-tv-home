@@ -55,7 +55,7 @@ final class Schedule {
                 Instant end = endOf(e, c.sport, zone);
                 if (!end.isAfter(now)) continue;
                 if (e.start.isBefore(horizon)) {
-                    String top = Titles.topLine(e.title, c.name);
+                    String top = Titles.topLine(e.title, c.name, c.sport);
                     if (seen.add(top.toLowerCase(Locale.ROOT) + "|" + e.start.toEpochMilli())) {
                         out.add(new Turn(top, Titles.word(c.sport, e.title), c.name, e.start.toEpochMilli(),
                                 end.toEpochMilli(), Palette.colour(c.colour)));

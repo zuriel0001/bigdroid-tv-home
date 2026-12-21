@@ -228,7 +228,7 @@ public final class AddCalendarActivity extends Activity {
             word.setText(R.string.no_entry);
             return;
         }
-        top.setText(Titles.topLine(nextEvent.title, name));
+        top.setText(Titles.topLine(nextEvent.title, name, s));
         long until = nextEvent.start.toEpochMilli() - System.currentTimeMillis();
         word.setText(until <= 0 ? getString(R.string.live_now) : Titles.word(s, nextEvent.title) + " in " + Countdown.text(until));
     }

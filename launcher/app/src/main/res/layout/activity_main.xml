@@ -343,12 +343,32 @@
                 android:focusable="false"
                 android:visibility="gone" />
 
+            <!-- game_day_line: the next game on one line under the weather. Gone when off or with no game. -->
+            <TextView
+                android:id="@+id/gameLine"
+                android:layout_width="wrap_content"
+                android:layout_below="@id/weather"
+                android:layout_alignStart="@id/leftBlock"
+                android:gravity="left"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textColor="#A6FFFFFF"
+                android:textSize="17sp"
+                android:fontFamily="@string/font_medium"
+                android:letterSpacing="0.03"
+                android:shadowColor="#99000000"
+                android:shadowRadius="6"
+                android:focusable="false"
+                android:visibility="gone" />
+
             <!-- Shown only when show_stats is on. Outside leftBlock, so the top buttons stay level with the clock
                  row; gone, it takes no space. -->
             <TextView
                 android:id="@+id/stats"
                 android:layout_width="wrap_content"
-                android:layout_below="@id/weather"
+                android:layout_below="@id/gameLine"
                 android:layout_alignStart="@id/leftBlock"
                 android:gravity="left"
                 android:layout_height="wrap_content"

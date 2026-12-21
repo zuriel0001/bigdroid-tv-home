@@ -210,6 +210,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** weather_line (config.xml): the weather now under the clock, from an add-on. Null when off. */
     private WeatherLine weatherLine;
     private TextView weatherText;
+    /** game_day_line (config.xml): Game Day as one line under the weather instead of the panel. Null when off. */
+    private TextView gameLine;
     private View raceBar;
     private LinearLayout racePager;
     private long rotationStart;
@@ -618,6 +620,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         weatherText = findViewById(R.id.weather);
         // The date's own colour, including header_white's white, so the two lines read as one header.
         weatherText.setTextColor(((TextView) findViewById(R.id.date)).getTextColors());
+        if (gameDay != null && getResources().getBoolean(R.bool.game_day_line)) {
+            gameLine = findViewById(R.id.gameLine);
+            gameLine.setTextColor(((TextView) findViewById(R.id.date)).getTextColors());
+        }
         weatherLine = WeatherLine.create(this, getString(R.string.weather_line), handler, this::updateWeather);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
@@ -3236,6 +3242,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         RaceWeekend.State f1 = raceCalendar.isEmpty() ? null : RaceWeekend.at(raceCalendar, java.time.Instant.ofEpochMilli(now));
         List<GameDay.Turn> turns = GameDay.merge(games, f1, now);
+        if (gameLine != null) {
+            showGameLine(turns, now);
+            return;
+        }
         if (turns.isEmpty()) {
             racePanel.setVisibility(View.GONE);
             return;
@@ -3274,6 +3284,43 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         showPager(turns.size(), on);
         if (turns.size() > 1 && !stopped) handler.postDelayed(turnTick, GameDay.delayToNextTurn(since, seconds));
+    }
+
+    /**
+     * game_day_line: the game on one quiet line under the weather, a dot in the team's colour first. More than a day
+     * away it names the game and when ("Manchester United v Nottingham Forest · Sun 27 Dec · 4:30 PM"); within a
+     * day it counts down ("Kickoff in 3h 20m · ..."); during the game "Live now", the dot red. Teams take turns.
+     */
+    private void showGameLine(List<GameDay.Turn> turns, long now) {
+        racePanel.setVisibility(View.GONE);
+        List<GameDay.Turn> games = new ArrayList<>();
+        for (GameDay.Turn t : turns) {
+            if (!t.f1) games.add(t);
+        }
+        if (games.isEmpty()) {
+            gameLine.setVisibility(View.GONE);
+            return;
+        }
+        int seconds = gameDay.turnSeconds();
+        long since = SystemClock.elapsedRealtime() - rotationStart;
+        GameDay.Turn t = games.get(GameDay.current(games.size(), since, seconds));
+        boolean live = GameDay.live(t, now);
+        String text;
+        if (live) {
+            text = getString(R.string.game_live) + " · " + t.topLine;
+        } else if (GameDay.until(t, now).toHours() < 24) {
+            String in = RaceWeekend.countdown(getResources(), GameDay.until(t, now));
+            text = (t.word.isEmpty() ? in : getString(R.string.race_next, t.word, in)) + " · " + t.topLine;
+        } else {
+            text = t.topLine + " · " + GameDay.whenAsWritten(t.startMs, getString(R.string.date_format),
+                    ClockFormat.is24(this, clockFormat), Locale.getDefault(), java.time.ZoneId.systemDefault());
+        }
+        SpannableString line = new SpannableString("\u25CF  " + text);
+        line.setSpan(new ForegroundColorSpan(live ? RACE_RED : 0xFF000000 | t.colour), 0, 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        gameLine.setText(line);
+        gameLine.setVisibility(View.VISIBLE);
+        if (games.size() > 1 && !stopped) handler.postDelayed(turnTick, GameDay.delayToNextTurn(since, seconds));
     }
 
     /** 13dp beside the F1 kicker; the full height of the top line and start time on a game turn. */

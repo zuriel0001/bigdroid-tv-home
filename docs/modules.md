@@ -151,6 +151,10 @@ the `game_day` key (`config.xml` or a theme); there is no card prompt for it.
 
 The [Game Day](../addons/README.md) add-on implements this from calendar links the person adds.
 
+With `game_day_line` (`config.xml`) the games show on one quiet line under the clock block instead of the panel:
+a dot in the team's colour, then the game and when ("Manchester United v Nottingham Forest · Sun 27 Dec · 4:30
+PM"); within a day a countdown ("Kickoff in 3h 20m · ..."); "Live now" during the game. The F1 turn is left out.
+
 ## The weather under the clock (weather_line)
 
 An app can hand Home the weather now, which the launcher shows on one line under the clock: "31°C  Partly
