@@ -137,3 +137,10 @@ background processes, and SportzX also keeps a foreground service running. Leave
 - Weather under the clock: the Weather add-on (`addons/weather`, io.github.sumyabazar1.weather) is installed and
   the launcher's `weather_line` names it. City: New Abirem, Eastern Region (Open-Meteo spells it so; "New Abiem"
   finds nothing). Change it in the Weather app with Change city.
+
+### Screensaver (2026-12-21)
+
+- Koi Pond (`addons/koi-pond`) is the screensaver, starting after 10 minutes without the remote
+  (`screen_off_timeout` 600000, `screensaver_activate_on_sleep` 1; the box came with never). Sleep stays never.
+  Undo: `addons\koi-pond\build-and-install.ps1 -Uninstall`. Its Home card was kept hidden.
+- Game Day was tried for Manchester United and removed at the owner's ask; Scoreboard (app-usage ranking) skipped.
