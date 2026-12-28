@@ -121,8 +121,12 @@ public class PosterDream extends DreamService {
         text.setOrientation(LinearLayout.VERTICAL);
         title = label(30, 0xEBFFFFFF, R.font.outfit_medium);
         subtitle = label(18, 0xA6FFFFFF, R.font.outfit_regular);
-        text.addView(title);
-        text.addView(subtitle);
+        // WRAP_CONTENT, not the column's default MATCH_PARENT: a TextView of set width does not ask to be measured again
+        // for a new text, so each title was cut to the width of the one before it.
+        for (TextView line : new TextView[] {title, subtitle}) {
+            text.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
         caption = text;
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
