@@ -158,3 +158,12 @@ background processes, and SportzX also keeps a foreground service running. Leave
 - MovieBox (`com.community.mbox.tv` 1.2.4.1214.03) cannot be added to Posters: it has no WRITE_EPG_DATA permission, so
   it puts nothing in Watch Next, and its media session has no title or artwork (seen while paused, not while playing).
 - Same day: Posters shows every app that shares posters in Watch Next (`poster_dream_apps` empty), not only Netfly.
+- Same day, later: MovieBox does show on Home and in Posters after all (`moviebox_history` true). Home reads the titles off
+  MovieBox's own pages, and the TV Posters add-on (1.1) looks the pictures up by title at Cinemeta. The user agreed to
+  the reading permission, to the lookup, and to `WRITE_SECURE_SETTINGS` for Home.
+- This firmware empties `enabled_accessibility_services` on every change of screen (`enableNfxAccessibility` in the log),
+  so Home puts the reader back while MovieBox is open. **After every install of Home, grant it again** (the installer
+  takes it back): `pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS`. To undo it all: `pm revoke` the
+  same, and set `moviebox_history` to false.
+- Wake the TV before installing Home: replacing it while its own screensaver shows puts the box to sleep, it drops off
+  the network, and the installer reports that the launcher did not start.
