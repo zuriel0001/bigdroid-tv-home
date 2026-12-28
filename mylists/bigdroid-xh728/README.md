@@ -153,3 +153,7 @@ background processes, and SportzX also keeps a foreground service running. Leave
 - Koi Pond was uninstalled once Posters was the screensaver. Home got a round music button (`music_button`) between
   the network and settings buttons. It stays a music note (the user's choice): OK lists the players, last used first.
   On this box the list is IPTV Smarters Pro, Kodi, VLC and YouTube until a music app is installed.
+
+- 2026-12-28: the screensaver starts after 5 minutes (`screen_off_timeout` 300000), at the user's request; it was 10.
+- MovieBox (`com.community.mbox.tv` 1.2.4.1214.03) cannot be added to Posters: it has no WRITE_EPG_DATA permission, so
+  it puts nothing in Watch Next, and its media session has no title or artwork (seen while paused, not while playing).
