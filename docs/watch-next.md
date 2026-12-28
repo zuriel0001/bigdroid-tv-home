@@ -134,3 +134,22 @@ middle over a blurred, dimmed copy of itself, instead of being cropped and stret
 limits it to some apps (empty: every app). With no poster to show it is the clock screensaver. It reads only what
 the apps published, offline like the rest of the launcher. Make it the screensaver in Settings, or over adb:
 `settings put secure screensaver_components com.gathin.tvhome/.PosterDream`.
+
+## MovieBox (`moviebox_history`)
+
+MovieBox (`com.community.mbox.tv`, checked on 1.2.4.1214.03) lacks `WRITE_EPG_DATA`, so it puts nothing in Watch Next,
+and its media session has no title even while a film plays. With `moviebox_history` on (config.xml, off by default) and
+**MovieBox history on Home** enabled under Accessibility, Home reads the titles off MovieBox's own pages: the last title
+on its home page, the titles and percentages on its Watch History page, and a film's page once it has been open for a
+minute. They then show like any other app's: Continue watching, the backdrop and the poster screensaver.
+
+- The service gets events from MovieBox only (`packageNames`) and checks the package again before it looks. It presses
+  nothing, and the titles stay in the launcher's private storage.
+- A title removed from MovieBox's history leaves Home the next time its Watch History page is open on **All** and fits
+  on one screen.
+- MovieBox shows no picture large enough, so the TV Posters add-on looks one up by title
+  ([its README](../addons/posters/README.md) says where). Without the add-on the titles show without a poster.
+- It depends on MovieBox's page names. If an update renames them, new titles stop arriving and nothing else breaks.
+
+Over adb, keeping any other service: append `com.gathin.tvhome/.MovieBoxReader` to `settings get secure
+enabled_accessibility_services` (separated by `:`) and `settings put secure accessibility_enabled 1`.

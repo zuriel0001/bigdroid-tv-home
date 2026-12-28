@@ -146,6 +146,7 @@ final class ContinueWatching {
             Log.w(TAG, "Watch Next not readable: " + e);
             return new ArrayList<>();
         }
+        addMovieBox(context, items, perPackage, posterFetcher, now - maxAge);
         holdVanished(items, perPackage.keySet(), now);
         List<Item> shown = perApp ? newestPerApp(items) : newestPerShow(items);
         Log.i(TAG, "Watch Next rows per app: " + perPackage + ", shown: " + shown.size() + (holding ? ", holding" : ""));
@@ -176,7 +177,35 @@ final class ContinueWatching {
         } catch (Exception e) {
             Log.w(TAG, "Watch Next not readable for the poster screensaver: " + e);
         }
+        if (posterFetcher && (apps.isEmpty() || apps.contains(MovieBoxHistory.PKG))) {
+            addMovieBox(context, items, new HashMap<>(), true, 0);
+        }
         return onePerShow(items);
+    }
+
+    /** moviebox_history: MovieBox's titles, which it cannot publish itself. Their poster is asked for by title. */
+    private static void addMovieBox(Context context, List<Item> items, Map<String, Integer> perPackage,
+                                    boolean posterFetcher, long oldest) {
+        if (!MovieBoxHistory.enabled(context)) return;
+        PackageManager pm = context.getPackageManager();
+        String pkg = MovieBoxHistory.PKG;
+        if (pm.getLeanbackLaunchIntentForPackage(pkg) == null && pm.getLaunchIntentForPackage(pkg) == null) return;
+        for (MovieBoxHistory.Row row : MovieBoxHistory.load(context)) {
+            perPackage.merge(pkg, 1, Integer::sum);
+            float progress = row.percent > 0 ? row.percent / 100f : -1f;
+            if (row.engaged < oldest || (oldest > 0 && progress >= DONE_FRACTION)) continue;
+            Item item = new Item(pkg, row.title, "", null, progress,
+                    posterFetcher ? titlePosterUri(row.title, row.year) : null, row.engaged);
+            item.poster = cached(item.posterUri);
+            items.add(item);
+        }
+    }
+
+    private static String titlePosterUri(String title, int year) {
+        Uri.Builder uri = new Uri.Builder().scheme("content").authority(POSTER_AUTHORITY).appendPath("poster")
+                .appendQueryParameter("title", title);
+        if (year > 0) uri.appendQueryParameter("year", String.valueOf(year));
+        return uri.build().toString();
     }
 
     /** Newest first, one per show (its newest row), no cap. */

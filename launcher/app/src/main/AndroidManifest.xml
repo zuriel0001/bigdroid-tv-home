@@ -301,6 +301,22 @@
                 android:resource="@xml/input_key_service" />
         </service>
 
+        <!-- moviebox_history: reads what was watched off MovieBox's own pages, and no other app's; see MovieBoxReader.
+             Disabled unless the switch is on, so it is not even listed in Settings > Accessibility. -->
+        <service
+            android:name=".MovieBoxReader"
+            android:enabled="@bool/moviebox_history"
+            android:exported="false"
+            android:label="@string/moviebox_reader_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/moviebox_reader" />
+        </service>
+
         <!-- voice_typing_key: the remote's voice button presses the on-screen keyboard's mic; see VoiceTypingService.
              Disabled unless the switch is on, so it is not even listed in Settings > Accessibility. -->
         <service

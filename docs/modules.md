@@ -192,6 +192,8 @@ while the launcher stays offline.
    thread, so the second ask should come from a cache.
 3. Refuse callers that are not signed like you, and fetch only what the row would show: `https://`, public
    addresses, images.
+4. Optional: answer `poster?title=<title>&year=<year>` (the year may be missing) with a picture found by title. The
+   launcher asks this way only for `moviebox_history` titles; without an answer they show without a poster.
 
 The [TV Posters](../addons/README.md) add-on implements this.
 

@@ -551,6 +551,9 @@
          and when; a countdown within a day; "Live now" during it) instead of the panel above the dock. Off by
          default. -->
     <bool name="game_day_line">false</bool>
+    <!-- Continue watching for MovieBox (com.community.mbox.tv), which cannot publish its titles itself: an accessibility
+         service that sees MovieBox only reads them off its pages. Off by default; docs/watch-next.md. -->
+    <bool name="moviebox_history">false</bool>
     <!-- A screensaver of the posters of what was watched (the TV's Watch Next list), one at a time with a slow zoom
          and crossfade, the title small at the bottom left and the time at the bottom right. Off by default; pick
          "Posters" as the screensaver once on. poster_dream_apps limits it to some apps; empty = every app. -->

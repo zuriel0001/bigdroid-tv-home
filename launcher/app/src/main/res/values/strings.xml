@@ -163,6 +163,8 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+    <string name="moviebox_reader_name">MovieBox history on Home</string>
+    <string name="moviebox_reader_description">Reads the titles you watched from MovieBox\'s own pages so Home can show Continue watching for it. It looks at MovieBox only, never at another app, and presses nothing.</string>
     <string name="voice_typing_name">Voice typing with the remote</string>
     <string name="voice_typing_description">While the on-screen keyboard shows, the remote\'s voice button presses the keyboard\'s mic so you can type by voice. It looks only at the keyboard, and only when the voice button is pressed.</string>
 </resources>
