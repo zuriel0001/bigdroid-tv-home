@@ -7,8 +7,10 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
 import android.util.Log;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -23,18 +25,24 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Fetches the https poster a Watch Next row names for the launcher, which has no INTERNET permission, and hands
  * it back as a file: content://com.gathin.tvhome.posters/poster?url=<https url>. Only apps signed like this one
- * may ask, and only images from public https addresses, MAX_BYTES at most, are fetched.
+ * may ask, and only images from public https addresses, MAX_BYTES at most, are fetched. For a title without a poster of
+ * its own, content://com.gathin.tvhome.posters/poster?title=<title>&year=<year, optional> looks one up (TitleLookup).
  */
 public final class PosterProvider extends ContentProvider {
     private static final String TAG = "TvPosters";
     private static final int MAX_BYTES = 4 * 1024 * 1024;
-    private static final int MAX_FILES = 40;
+    private static final int MAX_FILES = 80;
     private static final int MAX_REDIRECTS = 3;
     private static final int TIMEOUT_MS = 8000;
+    /** A title nothing was found for is not looked up again this long: Home asks on every return to it. */
+    private static final long MISS_MS = 6L * 60 * 60 * 1000;
+    private static final Map<String, Long> MISSES = new ConcurrentHashMap<>();
 
     @Override
     public boolean onCreate() {
@@ -51,12 +59,59 @@ public final class PosterProvider extends ContentProvider {
             throw new SecurityException(caller + " is not signed like " + context.getPackageName());
         }
         String url = uri.getQueryParameter("url");
+        String title = uri.getQueryParameter("title");
+        if (title != null && url == null) return openByTitle(context, title, uri.getQueryParameter("year"));
         if (url == null || !url.startsWith("https://")) throw new FileNotFoundException("not an https url");
 
+        return open(context, url, url);
+    }
+
+    private static ParcelFileDescriptor openByTitle(Context context, String title, String yearText)
+            throws FileNotFoundException {
+        int year = yearText != null && yearText.matches("\\d{4}") ? Integer.parseInt(yearText) : 0;
+        String key = "title:" + year + ':' + TitleLookup.key(title);
+        if (new File(new File(context.getCacheDir(), "posters"), sha1(key)).exists()) return open(context, key, null);
+        Long missed = MISSES.get(key);
+        if (missed != null && SystemClock.elapsedRealtime() - missed < MISS_MS) {
+            throw new FileNotFoundException("no poster for this title");
+        }
+        String url;
+        try {
+            url = TitleLookup.find(title, year, PosterProvider::text);
+        } catch (IOException | RuntimeException e) {
+            // No title in the log: it names what was watched. Not a miss either: the network may be back next time.
+            Log.w(TAG, "title not looked up: " + e.getClass().getSimpleName());
+            throw new FileNotFoundException("lookup failed");
+        }
+        if (url == null) {
+            MISSES.put(key, SystemClock.elapsedRealtime());
+            throw new FileNotFoundException("no poster for this title");
+        }
+        return open(context, key, url);
+    }
+
+    private static String text(String url, int maxBytes) throws IOException {
+        HttpURLConnection c = open(new URL(url));
+        try (InputStream in = c.getInputStream()) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = in.read(buf)) > 0; ) {
+                out.write(buf, 0, n);
+                if (out.size() > maxBytes) throw new IOException("over " + maxBytes + " bytes");
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** The cached file under this key, fetched from the url first when it is not there. */
+    private static ParcelFileDescriptor open(Context context, String key, String url) throws FileNotFoundException {
         File dir = new File(context.getCacheDir(), "posters");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new FileNotFoundException("no cache folder");
-        File file = new File(dir, sha1(url));
+        File file = new File(dir, sha1(key));
         if (!file.exists()) {
+            if (url == null) throw new FileNotFoundException("gone from the cache");
             fetch(url, file);
             prune(dir);
         }
