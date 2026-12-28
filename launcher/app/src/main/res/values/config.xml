@@ -559,7 +559,6 @@
     <bool name="music_button">true</bool>
     <bool name="poster_dream">true</bool>
     <string-array name="poster_dream_apps" translatable="false">
-        <item>org.drive_hunter</item>
     </string-array>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm

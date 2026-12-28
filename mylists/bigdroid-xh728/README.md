@@ -157,3 +157,4 @@ background processes, and SportzX also keeps a foreground service running. Leave
 - 2026-12-28: the screensaver starts after 5 minutes (`screen_off_timeout` 300000), at the user's request; it was 10.
 - MovieBox (`com.community.mbox.tv` 1.2.4.1214.03) cannot be added to Posters: it has no WRITE_EPG_DATA permission, so
   it puts nothing in Watch Next, and its media session has no title or artwork (seen while paused, not while playing).
+- Same day: Posters shows every app that shares posters in Watch Next (`poster_dream_apps` empty), not only Netfly.
