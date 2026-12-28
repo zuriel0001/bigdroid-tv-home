@@ -554,8 +554,9 @@
     <bool name="game_day_line">false</bool>
     <!-- The day's top matches while a sport app's tile has focus, as a short list above the dock (from the grid, the top
          match on one line beside the weather): the package of an add-on that publishes them (the Game Day add-on:
-         io.github.justinnewman.gameday; contract in docs/modules.md), and the apps' packages. Off while either is
-         empty. The launcher only reads and never goes online; the add-on fetches. -->
+         io.github.justinnewman.gameday; contract in docs/modules.md), and the apps' packages. Hold OK on any
+         tile, Show matches or Hide matches, goes before the list. Off while sport_matches is empty. The launcher only
+         reads and never goes online; the add-on fetches. -->
     <string name="sport_matches" translatable="false">io.github.justinnewman.gameday</string>
     <string-array name="sport_matches_apps" translatable="false">
         <item>com.sportzx.live</item>

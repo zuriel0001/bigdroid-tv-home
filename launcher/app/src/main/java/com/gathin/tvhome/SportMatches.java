@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ProviderInfo;
@@ -22,19 +23,23 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 /**
- * sport_matches (config.xml): the day's top matches while a tile of sport_matches_apps has focus, from an add-on such
- * as Game Day. The launcher only reads what the add-on publishes and stays offline. Contract: docs/modules.md.
+ * sport_matches (config.xml): the day's top matches while a sport app's tile has focus, from an add-on such as Game Day.
+ * The apps are those of sport_matches_apps, and the owner's own choice in a tile's hold-OK menu goes before that list.
+ * The launcher only reads what the add-on publishes and stays offline. Contract: docs/modules.md.
  */
 final class SportMatches {
     static final String META = "com.gathin.tvhome.matches";
     /** Rows above the dock; the add-on may hand more, which move up as matches end. */
     static final int SHOWN = 3;
+    /** The owner's choices from the hold-OK menu: a package, and whether its tile shows the matches. */
+    private static final String PREFS = "sport_matches";
     private static final String[] COLUMNS = {"title", "competition", "start_ms", "end_ms"};
 
     /** One row from the add-on. */
@@ -61,6 +66,7 @@ final class SportMatches {
     private final Handler main;
     private final Runnable onChange;
     private final Set<String> apps;
+    private final SharedPreferences choices;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ContentObserver observer;
     private boolean watching;
@@ -71,6 +77,7 @@ final class SportMatches {
         this.ctx = ctx;
         this.uri = uri;
         this.apps = new HashSet<>(Arrays.asList(apps));
+        choices = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         this.main = main;
         this.onChange = onChange;
         observer = new ContentObserver(main) {
@@ -82,11 +89,11 @@ final class SportMatches {
     }
 
     /**
-     * Null when the key or the list of apps is empty, the package is not installed, or it names no provider of its
-     * own in a {@value #META} meta-data. Naming the package is the owner's opt-in.
+     * Null when the key is empty, the package is not installed, or it names no provider of its own in a
+     * {@value #META} meta-data. Naming the package is the owner's opt-in.
      */
     static SportMatches create(Context ctx, String pkg, String[] apps, Handler main, Runnable onChange) {
-        if (pkg == null || pkg.trim().isEmpty() || apps.length == 0) return null;
+        if (pkg == null || pkg.trim().isEmpty()) return null;
         try {
             PackageManager pm = ctx.getPackageManager();
             ApplicationInfo info = pm.getApplicationInfo(pkg.trim(), PackageManager.GET_META_DATA);
@@ -155,7 +162,17 @@ final class SportMatches {
     }
 
     boolean isFor(String pkg) {
-        return pkg != null && apps.contains(pkg);
+        return pkg != null && wanted(choices.getAll(), apps, pkg);
+    }
+
+    /** Hold OK on a tile, Show matches or Hide matches: kept for that app from now on. */
+    void show(String pkg, boolean on) {
+        choices.edit().putBoolean(pkg, on).apply();
+    }
+
+    static boolean wanted(Map<String, ?> choices, Set<String> apps, String pkg) {
+        Object choice = choices.get(pkg);
+        return choice instanceof Boolean ? (Boolean) choice : apps.contains(pkg);
     }
 
     /** The matches not over yet, the biggest first. */

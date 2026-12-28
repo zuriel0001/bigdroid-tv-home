@@ -178,3 +178,4 @@ background processes, and SportzX also keeps a foreground service running. Leave
   calendars from fixtur.es (England, Spain, Italy, Germany, France, the European cups), read once a day. The matches are the
   leagues' own, not a list of what an app carries. The calendars' list is `addons/game-day/calendars.txt` (not in git);
   send it again with `addons\game-day\setup.ps1 -TvHost 192.168.2.163`. Off: empty `sport_matches` and install Home.
+  For one app, new ones included: hold OK on its tile, Show matches or Hide matches.

@@ -164,6 +164,9 @@
     <string name="top_matches">Top matches</string>
     <string name="matches_today">Today</string>
     <string name="matches_tomorrow">Tomorrow</string>
+    <!-- The hold-OK menu of a tile, with sport_matches on: whether this app shows the matches. -->
+    <string name="matches_show">Show matches</string>
+    <string name="matches_hide">Hide matches</string>
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>

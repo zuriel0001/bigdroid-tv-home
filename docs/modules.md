@@ -160,8 +160,9 @@ PM"); within a day a countdown ("Kickoff in 3h 20m · ..."); "Live now" during t
 While the tile of a sport app has focus, Home can show the day's top matches: from the dock a heading and up to three of
 them above it ("TOMORROW · TOP MATCHES", then time, teams and competition), from the grid the top one on a line beside
 the weather. Nothing is shown on other tiles. The owner opts in with two keys (`config.xml`): `sport_matches`, the
-add-on's package, and `sport_matches_apps`, the packages of the apps whose tiles show them. The matches are the
-add-on's; whether an app carries a match is not known to Home.
+add-on's package, and `sport_matches_apps`, the packages of the apps whose tiles show them. On the TV, hold OK on any tile
+and choose **Show matches** or **Hide matches**; that choice is kept for the app and goes before the list. The matches are
+the add-on's; whether an app carries a match is not known to Home.
 
 1. Name a read-only content provider of your own in a `meta-data` on your `<application>`, as for `game_day`, with the
    name `com.gathin.tvhome.matches`.

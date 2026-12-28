@@ -3302,7 +3302,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     // ---- the day's top matches on a sport app's tile (config.xml sport_matches) ----------------------------------
 
     /**
-     * With a tile of sport_matches_apps focused: the day's top matches above the dock, or the top one beside the weather
+     * With a sport app's tile focused (SportMatches.isFor): the day's top matches above the dock, or the top one beside the weather
      * where the dock tile has a Continue button, or a grid tile is focused and the dock has moved up. Hidden otherwise.
      */
     private void updateMatches() {
@@ -4524,6 +4524,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (LibraryApps.save(this, pkg, false)) reloadApps(false);
             else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
         });
+        if (sportMatches != null) {
+            boolean shown = sportMatches.isFor(pkg);
+            addSettingsMenuRow(rows, popup, shown ? R.string.matches_hide : R.string.matches_show, () -> {
+                sportMatches.show(pkg, !shown);
+                updateMatches();
+            });
+        }
         // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
         Intent info = SystemSettings.appInfo(this, pkg);
         if (info != null) addSettingsMenuRow(rows, popup, R.string.library_app_info, () -> open(info));

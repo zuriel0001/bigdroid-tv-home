@@ -8,8 +8,12 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import org.junit.Test;
 
@@ -43,6 +47,18 @@ public class SportMatchesTest {
         assertEquals(Arrays.asList("Big"), titles(SportMatches.rows(ranked.subList(0, 1))));
         // Once two are over, the fourth would have moved up; it is over too.
         assertEquals(Arrays.asList("Big", "Third"), titles(SportMatches.left(ranked, at("2026-12-29T14:30:00Z"))));
+    }
+
+    @Test
+    public void theOwnersChoiceGoesBeforeTheList() {
+        Set<String> listed = Collections.singleton("sport.app");
+        Map<String, Object> choices = new HashMap<>();
+        assertTrue(SportMatches.wanted(choices, listed, "sport.app"));
+        assertFalse(SportMatches.wanted(choices, listed, "new.app"));
+        choices.put("sport.app", false);
+        choices.put("new.app", true);
+        assertFalse(SportMatches.wanted(choices, listed, "sport.app"));
+        assertTrue(SportMatches.wanted(choices, listed, "new.app"));
     }
 
     @Test
