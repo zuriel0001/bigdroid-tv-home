@@ -183,9 +183,13 @@ background processes, and SportzX also keeps a foreground service running. Leave
   For one app, new ones included: hold OK on its tile, Show matches or Hide matches.
 
 ## Hotspot from Home (2026-12-28)
-- The box can share its cable internet as Wi-Fi (2.4 GHz, up to 16 devices); the maker hid the switch in Settings.
+- The box can share its cable internet as Wi-Fi (up to 16 devices); the maker hid the switch in Settings.
   Home has it now: network button (top right) > Hotspot. Holding OK on that button still opens the network settings.
 - Name and password are set from the PC, because the box's own pages for them do not save outside the hidden page:
   powershell -ExecutionPolicy Bypass -File mylists\bigdroid-xh728\hotspot\set-hotspot.ps1
   It asks for both and keeps nothing on the PC. USB debugging must be on for it, not for using the hotspot.
 - Expected to be off again after a restart of the box. hotspot-setup.jar is built from HotspotSetup.java (javac, then d8).
+- 5 GHz since 2026-12-28 (it was slow on 2.4): fixed to channel 40, the channel the box's own Starlink Wi-Fi uses, so the
+  one radio does not jump between bands; never left to choose, as it could pick a radar channel. If Starlink moves to
+  another channel and it gets slow, switch the box's own Wi-Fi off (it is on the cable anyway).
+  Back to 2.4 GHz (reaches further, older devices): the same script with -Band 2. To 5 GHz again: -Band 5.
