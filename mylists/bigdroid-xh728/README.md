@@ -169,4 +169,4 @@ background processes, and SportzX also keeps a foreground service running. Leave
   the network, and the installer reports that the launcher did not start.
 - 2026-12-28: Parky publishes only tall posters (about 500 px wide), which Home cropped and stretched. It is in
   `poster_wide_apps` now: the TV Posters add-on (1.2) sends the title to Cinemeta for a wide picture, which the user agreed
-  to for Parky; without a match Parky's own poster is shown whole. Black bars saved into a picture are cut off.
+  to for Parky; without a match Parky's own poster is shown whole. A black bar saved into a picture is faded into.

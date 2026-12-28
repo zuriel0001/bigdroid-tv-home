@@ -1,15 +1,23 @@
 package com.gathin.tvhome;
 
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Shader;
 
 /**
- * Cuts the black bars some posters carry in the picture itself (a wide film still saved with a band above or below).
- * Only a band that is black all along and ends in a hard edge goes: a picture that fades to black stays as it is.
+ * Some posters carry black bars in the picture itself (a wide film still saved with a band above or below). The picture
+ * fades into such a band here instead of ending in a hard line. It is not cut off: that would enlarge the rest, and lose
+ * whoever stands at the side. Only a band that is black all along and ends in a hard edge counts.
  */
 final class BlackBars {
     /** At most this much of each side. */
     private static final float MOST = 0.2f;
-    /** Thinner than this is left: nobody sees it, and cutting it would only cost a copy. */
+    /** The fade, as a part of the side it runs along. */
+    private static final float FADE = 0.22f;
+    /** Thinner than this is left: nobody sees it. */
     private static final int LEAST = 4;
     private static final int BLACK = 20;
     /** This many lines past the band's edge the picture has to be there: JPEG smears the edge itself. */
@@ -19,7 +27,7 @@ final class BlackBars {
     private BlackBars() {
     }
 
-    static Bitmap trim(Bitmap b) {
+    static Bitmap soften(Bitmap b) {
         if (b == null) return null;
         int top = bar(b, true, false);
         int bottom = bar(b, true, true);
@@ -27,10 +35,27 @@ final class BlackBars {
         int right = bar(b, false, true);
         if (top + bottom + left + right == 0) return b;
         try {
-            return Bitmap.createBitmap(b, left, top, b.getWidth() - left - right, b.getHeight() - top - bottom);
+            Bitmap out = b.copy(b.getConfig() == null ? Bitmap.Config.ARGB_8888 : b.getConfig(), true);
+            if (out == null) return b;
+            int w = out.getWidth();
+            int h = out.getHeight();
+            Canvas canvas = new Canvas(out);
+            if (top > 0) fade(canvas, 0, top, 0, top + h * FADE);
+            if (bottom > 0) fade(canvas, 0, h - bottom, 0, h - bottom - h * FADE);
+            if (left > 0) fade(canvas, left, 0, left + w * FADE, 0);
+            if (right > 0) fade(canvas, w - right, 0, w - right - w * FADE, 0);
+            return out;
         } catch (OutOfMemoryError e) {
             return b;
         }
+    }
+
+    /** Black up to the band's edge, then less and less of it into the picture. */
+    private static void fade(Canvas canvas, float x, float y, float toX, float toY) {
+        Paint p = new Paint(Paint.DITHER_FLAG);
+        p.setShader(new LinearGradient(x, y, toX, toY, new int[] {Color.BLACK, 0x8C000000, 0x33000000, 0},
+                new float[] {0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP));
+        canvas.drawPaint(p);
     }
 
     private static int bar(Bitmap b, boolean rows, boolean fromEnd) {

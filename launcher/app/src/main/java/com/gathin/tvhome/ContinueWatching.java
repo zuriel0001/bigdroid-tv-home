@@ -383,7 +383,7 @@ final class ContinueWatching {
 
     /** fullColor (continue_backdrop_clear): 32-bit colour, so a poster shown undimmed keeps its gradients smooth. */
     static Bitmap loadBackdrop(Context context, Item item, boolean fullColor) {
-        return item.posterUri == null ? null : BlackBars.trim(decode(context.getContentResolver(), item.posterUri, BACKDROP_PX,
+        return item.posterUri == null ? null : BlackBars.soften(decode(context.getContentResolver(), item.posterUri, BACKDROP_PX,
                 fullColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565));
     }
 
