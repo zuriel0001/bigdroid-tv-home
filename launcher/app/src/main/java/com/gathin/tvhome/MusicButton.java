@@ -30,6 +30,7 @@ final class MusicButton {
     /** Streaming apps that do not all declare the music category, and YouTube, where much TV music is played. */
     static final List<String> KNOWN = Arrays.asList(
             "com.spotify.tv.android", "com.spotify.music", "com.google.android.apps.youtube.music",
+            "com.google.android.youtube.tvmusic",
             "com.audiomack", "com.afmobi.boomplayer", "deezer.android.tv", "deezer.android.app",
             "com.aspiro.tidal", "com.soundcloud.android", "tunein.player", "radio.garden",
             "com.amazon.mp3", "com.apple.android.music", "com.plexapp.plexamp",
