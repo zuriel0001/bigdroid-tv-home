@@ -1,0 +1,10 @@
+# BigdroidOS 3.0.3 Allwinner box, Android TV 14, build XH624260126ZXH728-V5.0-C0094 (reports itself as Google walleye)
+# Undo: powershell -ExecutionPolicy Bypass -File tools\restore.ps1 -TvHost 192.168.2.163 <this file>
+# Batch 1: ad services, ad personalisation, partner pings, recommendation rows
+com.google.android.partnersetup
+com.android.adservices.api
+com.android.ext.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+com.google.android.tvrecommendations
+com.google.android.leanbacklauncher.recommendations

@@ -1,0 +1,11 @@
+# BigdroidOS 3.0.3 Allwinner box, Android TV 14, build XH624260126ZXH728-V5.0-C0094 (reports itself as Google walleye)
+# Undo: powershell -ExecutionPolicy Bypass -File tools\restore.ps1 -TvHost 192.168.2.163 <this file>
+# Batch 4: vendor app store + hidden installer app, and extras the owner does not use
+# Owner kept: voice search (katniss), all three firmware updaters
+com.andoridxh.store
+com.charon.rocketfly
+com.seraphic.openinet.pre
+com.softwinner.miracastReceiver
+com.ionitech.airscreen
+cm.aptoidetv.pt
+com.apkpure.aegon

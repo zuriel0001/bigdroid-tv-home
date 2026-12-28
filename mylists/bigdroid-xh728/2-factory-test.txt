@@ -1,0 +1,12 @@
+# BigdroidOS 3.0.3 Allwinner box, Android TV 14, build XH624260126ZXH728-V5.0-C0094 (reports itself as Google walleye)
+# Undo: powershell -ExecutionPolicy Bypass -File tools\restore.ps1 -TvHost 192.168.2.163 <this file>
+# Batch 2: Allwinner factory/test apps (never launched)
+com.ftest
+com.clock.pt1.keeptesting
+com.softwinner.agingdragonbox
+com.softwinner.dragonatt
+com.softwinner.dragonbox
+com.softwinner.runin
+com.softwinner.runin.res
+com.softwinner.testad
+com.softwinner.awlogsettings
