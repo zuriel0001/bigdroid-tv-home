@@ -220,6 +220,15 @@ while the launcher stays offline.
 
 The [TV Posters](../addons/README.md) add-on implements this.
 
+## Hotspot (`hotspot_menu`)
+
+Some boxes can share their connection over Wi-Fi but hide the page for it in Settings. With `hotspot_menu` on (config.xml,
+off by default) OK on the network button opens a small menu: network settings, the hotspot with its state, and, while it is
+off, its name and password. The last two are the box's own pages (`com.android.tv.settings`, shown only where they exist);
+Home never reads the password. Holding OK opens Wi-Fi settings as before. It needs Android 11 or newer and "Modify system
+settings" (`appops set com.gathin.tvhome WRITE_SETTINGS allow`). Android switches an unused hotspot off after about ten
+minutes, and a restart switches it off too.
+
 ## Music button (`music_button`)
 
 With `music_button` on (config.xml, off by default) the top bar gets one more round button, just before the round

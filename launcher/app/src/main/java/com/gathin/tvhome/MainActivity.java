@@ -882,7 +882,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs = findViewById(R.id.btnInputs);
         View btnSettings = findViewById(R.id.btnSettings);
         btnInputs.setOnClickListener(v -> showInputs());
-        btnWifi.setOnClickListener(v -> openNetworkPill());
+        boolean hotspotMenu = getResources().getBoolean(R.bool.hotspot_menu);
+        btnWifi.setOnClickListener(v -> {
+            if (hotspotMenu) showNetworkMenu();
+            else openNetworkPill();
+        });
         btnVpn.setOnClickListener(v -> openVpnPill());
         btnWifi.setOnLongClickListener(v -> {
             open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
@@ -3803,6 +3807,43 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void openNetworkPill() {
         Intent i = vpnPill ? null : vpnAppIntent();
         open(i != null ? i : systemIntent(Settings.ACTION_WIFI_SETTINGS));
+    }
+
+    /** hotspot_menu: the network settings and the box's hotspot. Its name and password can change only while it is off. */
+    private void showNetworkMenu() {
+        boolean on = Hotspot.isOn(this);
+        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+        LinearLayout rows = panel.findViewById(R.id.rows);
+        PopupWindow popup = glassPopup(panel, (int) (240 * density));
+        addMenuRow(rows, popup, getString(R.string.hotspot_network_settings), null, this::openNetworkPill);
+        View row = addMenuRow(rows, popup, getString(R.string.hotspot), null, () -> switchHotspot(!on));
+        TextView status = row.findViewById(R.id.status);
+        status.setText(on ? R.string.hotspot_is_on : R.string.hotspot_is_off);
+        status.setVisibility(View.VISIBLE);
+        if (!on) {
+            addHotspotPage(rows, popup, R.string.hotspot_name, Hotspot.NAME_PAGE);
+            addHotspotPage(rows, popup, R.string.hotspot_password, Hotspot.PASSWORD_PAGE);
+        }
+        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        popup.setWidth(Math.max((int) (240 * density), panel.getMeasuredWidth()));
+        dropIn(popup, panel, btnWifi, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
+        rows.getChildAt(0).requestFocus();
+    }
+
+    private void addHotspotPage(LinearLayout rows, PopupWindow popup, int title, String activity) {
+        Intent page = Hotspot.page(this, activity);
+        if (page != null) addMenuRow(rows, popup, getString(title), null, () -> open(page));
+    }
+
+    private void switchHotspot(boolean on) {
+        Context app = getApplicationContext();
+        if (on) {
+            Hotspot.start(app, started -> Toast.makeText(app,
+                    started ? R.string.hotspot_started : R.string.hotspot_failed, Toast.LENGTH_LONG).show());
+        } else {
+            Toast.makeText(app, Hotspot.stop(app) ? R.string.hotspot_stopped : R.string.hotspot_failed,
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** vpn_app's launch intent, or null when none is set or it is not installed. */

@@ -46,6 +46,15 @@
     <string name="storage_gb_decimal">%1$.1f GB</string>
     <string name="dream_name">Clock</string>
     <string name="poster_dream_name">Posters</string>
+    <string name="hotspot_network_settings">Network settings</string>
+    <string name="hotspot">Hotspot</string>
+    <string name="hotspot_is_on">On</string>
+    <string name="hotspot_is_off">Off</string>
+    <string name="hotspot_name">Hotspot name</string>
+    <string name="hotspot_password">Hotspot password</string>
+    <string name="hotspot_started">Hotspot is on</string>
+    <string name="hotspot_stopped">Hotspot is off</string>
+    <string name="hotspot_failed">The hotspot could not be switched</string>
     <string name="music_button">Music</string>
     <string name="music_last_used">Last used</string>
     <string name="no_music_player">No music app is installed. Get one from the Play Store, then pick it from the music button.</string>
