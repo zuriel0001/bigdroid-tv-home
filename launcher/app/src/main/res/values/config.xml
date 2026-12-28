@@ -551,6 +551,13 @@
          and when; a countdown within a day; "Live now" during it) instead of the panel above the dock. Off by
          default. -->
     <bool name="game_day_line">false</bool>
+    <!-- The day's top matches while a sport app's tile has focus, as a short list above the dock (from the grid, the top
+         match on one line beside the weather): the package of an add-on that publishes them (the Game Day add-on:
+         io.github.justinnewman.gameday; contract in docs/modules.md), and the apps' packages. Off while either is
+         empty. The launcher only reads and never goes online; the add-on fetches. -->
+    <string name="sport_matches" translatable="false"></string>
+    <string-array name="sport_matches_apps" translatable="false">
+    </string-array>
     <!-- Continue watching for MovieBox (com.community.mbox.tv), which cannot publish its titles itself: an accessibility
          service that sees MovieBox only reads them off its pages. Off by default; docs/watch-next.md. -->
     <bool name="moviebox_history">true</bool>

@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -36,6 +37,7 @@ final class Repository {
     static final String NOTHING = "nothing in the next 7 days";
 
     private static final Duration READ_AHEAD = Duration.ofDays(8);
+    private static final Duration MATCHES_KEPT = Duration.ofHours(12);
     private static final DateTimeFormatter NEXT = DateTimeFormatter.ofPattern("EEE h:mm a", Locale.US);
 
     private final File dir;
@@ -173,6 +175,78 @@ final class Repository {
 
     List<Schedule.Turn> turns(long nowMs, ZoneId zone) {
         return turns(calendars(), nowMs, zone);
+    }
+
+    /**
+     * The first day with matches in the saved soccer calendars, biggest match first (TopMatches). Whole leagues are
+     * megabytes of past seasons, so the matches to come are kept in matches.json and the calendars are read again only
+     * when one of them was fetched or changed, or after half a day.
+     */
+    List<TopMatches.Match> topMatches(long nowMs, ZoneId zone) {
+        List<Calendar> calendars = calendars();
+        StringBuilder key = new StringBuilder();
+        for (Calendar c : calendars) {
+            key.append(c.id).append('|').append(c.name).append('|').append(c.sport.label()).append('|')
+                    .append(Fetcher.cacheFile(dir, c.id).lastModified()).append('\n');
+        }
+        File kept = new File(dir, "matches.json");
+        List<TopMatches.Match> matches = readMatches(read(kept), key.toString(), nowMs);
+        if (matches == null) {
+            matches = matchesAhead(calendars, nowMs, zone);
+            write(kept, writeMatches(matches, key.toString(), nowMs));
+        }
+        return TopMatches.day(matches, nowMs, zone);
+    }
+
+    private List<TopMatches.Match> matchesAhead(List<Calendar> calendars, long nowMs, ZoneId zone) {
+        List<TopMatches.Match> out = new ArrayList<>();
+        Instant now = Instant.ofEpochMilli(nowMs);
+        // A match past its written end can still be on: TopMatches gives it two hours.
+        Instant from = now.minus(Duration.ofHours(1));
+        for (Calendar c : calendars) {
+            File f = Fetcher.cacheFile(dir, c.id);
+            if (c.sport != Sport.SOCCER || !f.exists()) continue;
+            try (Reader r = Files.newBufferedReader(f.toPath(), StandardCharsets.UTF_8)) {
+                for (Ics.Event e : Ics.parse(r, zone, from, now.plus(TopMatches.AHEAD))) {
+                    TopMatches.Match m = TopMatches.of(e, c);
+                    if (m != null) out.add(m);
+                }
+            } catch (IOException | Ics.NotACalendar unreadable) {
+                // A copy only lands here after it parsed once; skip it if the file went bad.
+            }
+        }
+        return out;
+    }
+
+    private static String writeMatches(List<TopMatches.Match> matches, String key, long nowMs) {
+        JSONArray a = new JSONArray();
+        try {
+            for (TopMatches.Match m : matches) {
+                a.put(new JSONArray().put(m.home).put(m.away).put(m.competition).put(m.startMs).put(m.endMs));
+            }
+            return new JSONObject().put("key", key).put("made_ms", nowMs).put("matches", a).toString();
+        } catch (JSONException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    /** Null when there is nothing kept, or it was made from other copies, or too long ago (or in the future). */
+    private static List<TopMatches.Match> readMatches(String json, String key, long nowMs) {
+        if (json == null) return null;
+        try {
+            JSONObject o = new JSONObject(json);
+            long age = nowMs - o.getLong("made_ms");
+            if (!key.equals(o.getString("key")) || age < 0 || age > MATCHES_KEPT.toMillis()) return null;
+            JSONArray a = o.getJSONArray("matches");
+            List<TopMatches.Match> out = new ArrayList<>();
+            for (int i = 0; i < a.length(); i++) {
+                JSONArray m = a.getJSONArray(i);
+                out.add(new TopMatches.Match(m.getString(0), m.getString(1), m.getString(2), m.getLong(3), m.getLong(4)));
+            }
+            return out;
+        } catch (JSONException unreadable) {
+            return null;
+        }
     }
 
     /** "Sat 1:00 AM", or "nothing in the next 7 days". */

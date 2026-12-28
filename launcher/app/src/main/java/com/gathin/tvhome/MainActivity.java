@@ -209,6 +209,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private GameDay gameDay;
     /** weather_line (config.xml): the weather now under the clock, from an add-on. Null when off. */
     private WeatherLine weatherLine;
+    /** sport_matches: null when off or its add-on is not installed. */
+    private SportMatches sportMatches;
+    private MatchList matchList;
+    private long lastMatchesRead;
     private TextView weatherText;
     /** game_day_line (config.xml): Game Day as one line under the weather instead of the panel. Null when off. */
     private TextView gameLine;
@@ -471,6 +475,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         public void run() {
             updateGreeting();
             updatePanel();
+            updateMatches();
             // The pill follows the network callbacks and each return to Home; only the festive light follows the
             // signal level, so only it needs this minute's binder calls (about 7 ms on the UI thread).
             if (festive) updateWifiLabel();
@@ -625,6 +630,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             gameLine.setTextColor(((TextView) findViewById(R.id.date)).getTextColors());
         }
         weatherLine = WeatherLine.create(this, getString(R.string.weather_line), handler, this::updateWeather);
+        sportMatches = SportMatches.create(this, getString(R.string.sport_matches),
+                getResources().getStringArray(R.array.sport_matches_apps), handler, this::updateMatches);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
         showStats = cfg.showStats;
@@ -1126,6 +1133,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
         if (gameDay != null && !stopped) gameDay.read();
         if (weatherLine != null && !stopped) weatherLine.read();
+        if (sportMatches != null && !stopped) sportMatches.read();
         grid.scrollToPosition(0);
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
@@ -1213,6 +1221,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (showStats) startStats();
         if (gameDay != null) gameDay.start();
         if (weatherLine != null) weatherLine.start();
+        if (sportMatches != null) sportMatches.start();
         sky.update();
         wallpaperPlayer.start();
         handler.postDelayed(minuteTick, MINUTE_MS);
@@ -1401,6 +1410,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         stopStats();
         if (gameDay != null) gameDay.stop();
         if (weatherLine != null) weatherLine.stop();
+        if (sportMatches != null) sportMatches.stop();
         handler.removeCallbacks(turnTick);
         if (lamp != null) lamp.stop();
         cancelPendingFocusScroll();
@@ -1465,6 +1475,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
         boolean onTile = newF != null && newF.getId() == R.id.card;
         if (!onTile) hideGlass();
+        // Off the tiles the matches go; a focused tile brings its own in onTileFocused, which runs after this.
+        if (!onTile) updateMatches();
     };
 
     private void onStorageMounted() {
@@ -1485,6 +1497,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cancelHoldOk();
         if (gameDay != null) gameDay.shutdown();
         if (weatherLine != null) weatherLine.shutdown();
+        if (sportMatches != null) sportMatches.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         if (waitingForStorage) {
@@ -1922,6 +1935,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             updateTopBarDown();
             if (onDock) showDockContinue(position);
         }
+        updateMatches();
         lastFocusedKey = adapter.keyAt(position);
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
@@ -3283,6 +3297,88 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             weatherText.setText(line);
             weatherText.setVisibility(View.VISIBLE);
         }
+    }
+
+    // ---- the day's top matches on a sport app's tile (config.xml sport_matches) ----------------------------------
+
+    /**
+     * With a tile of sport_matches_apps focused: the day's top matches above the dock, or the top one beside the weather
+     * where the dock tile has a Continue button, or a grid tile is focused and the dock has moved up. Hidden otherwise.
+     */
+    private void updateMatches() {
+        if (sportMatches == null) return;
+        View focused = getCurrentFocus();
+        boolean onTile = focused != null && focused.getId() == R.id.card;
+        long now = System.currentTimeMillis();
+        List<SportMatches.Match> left = onTile && sportMatches.isFor(adapter.packageAt(lastFocused))
+                ? sportMatches.left(now) : java.util.Collections.emptyList();
+        if (sportMatches.stale(now) && !stopped && now - lastMatchesRead > MINUTE_MS) {
+            lastMatchesRead = now;
+            sportMatches.read();
+        }
+        if (left.isEmpty()) {
+            if (matchList != null) {
+                hideMatches(matchList.list);
+                hideMatches(matchList.line);
+            }
+            return;
+        }
+        if (matchList == null) {
+            matchList = new MatchList(this);
+            for (View v : new View[] {matchList.list, matchList.line}) {
+                root.addView(v, root.indexOfChild(glass), new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+        }
+        boolean is24 = ClockFormat.is24(this, clockFormat);
+        boolean aboveDock = dockRow && (singleRow || lastFocused < COLUMNS) && pillItem == null
+                && racePanel.getVisibility() != View.VISIBLE;
+        if (aboveDock) {
+            matchList.fillList(left, now, is24);
+            hideMatches(matchList.line);
+            showMatches(matchList.list);
+        } else {
+            matchList.fillLine(left.get(0), now, is24);
+            hideMatches(matchList.list);
+            showMatches(matchList.line);
+        }
+    }
+
+    /** Placed once it has its size: the list above the dock (and its title), the line level with the weather. */
+    private void showMatches(View v) {
+        boolean shown = v.getVisibility() == View.VISIBLE;
+        if (!shown) {
+            v.setAlpha(0f);
+            v.setVisibility(View.VISIBLE);
+        }
+        v.post(() -> {
+            if (v.getVisibility() != View.VISIBLE) return;
+            if (v == matchList.list) {
+                Rect g = new Rect(0, 0, grid.getWidth(), grid.getHeight());
+                root.offsetDescendantRectToMyCoords(grid, g);
+                float dockTop = g.top + grid.getPaddingTop() + (6 + 8) * density;
+                float title = hero.getVisibility() == View.VISIBLE ? hero.getHeight() + 28 * density : 0;
+                v.setX(60 * density);
+                v.setY(dockTop - 26 * density - title - v.getHeight());
+            } else {
+                View weather = weatherText.getVisibility() == View.VISIBLE ? weatherText : findViewById(R.id.leftBlock);
+                Rect w = new Rect(0, 0, weather.getWidth(), weather.getHeight());
+                root.offsetDescendantRectToMyCoords(weather, w);
+                float right = root.getWidth() - 56 * density;
+                boolean level = weather == weatherText;
+                matchList.line.setMaxWidth((int) (right - (level ? w.right : 56 * density) - 28 * density));
+                v.setX(right - v.getWidth());
+                v.setY(level ? w.exactCenterY() - v.getHeight() / 2f : w.bottom + 6 * density);
+            }
+            v.animate().cancel();
+            if (animations && !reducedMotion) v.animate().alpha(1f).setDuration(200).start();
+            else v.setAlpha(1f);
+        });
+    }
+
+    private void hideMatches(View v) {
+        v.animate().cancel();
+        v.setVisibility(View.GONE);
     }
 
     // ---- race-weekend panel (a theme's race_calendar) -----------------------------------------------

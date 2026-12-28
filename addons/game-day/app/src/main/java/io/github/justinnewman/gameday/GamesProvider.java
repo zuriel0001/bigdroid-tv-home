@@ -7,18 +7,24 @@ import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
 
+import java.time.ZoneId;
+
 /**
  * Each team's next game, for the Clean Your TV launcher's game_day panel (docs/modules.md). Read-only and
  * exported without a permission: it holds only what Home shows anyway (who plays, when, the colour), never a link.
- * One row per calendar, sorted by start; an empty cursor means nothing within a week.
+ * One row per calendar, sorted by start; an empty cursor means nothing within a week. The matches path, for
+ * sport_matches: the day's top matches out of the soccer calendars, the biggest first (TopMatches).
  */
 public final class GamesProvider extends ContentProvider {
     static final String AUTHORITY = "io.github.justinnewman.gameday.games";
     static final Uri TURNS = Uri.parse("content://" + AUTHORITY + "/turns");
     static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds"};
+    static final Uri MATCHES = Uri.parse("content://" + AUTHORITY + "/matches");
+    static final String[] MATCH_COLUMNS = {"title", "competition", "start_ms", "end_ms"};
 
     static void changed(Context ctx) {
         ctx.getContentResolver().notifyChange(TURNS, null);
+        ctx.getContentResolver().notifyChange(MATCHES, null);
     }
 
     @Override
@@ -28,11 +34,21 @@ public final class GamesProvider extends ContentProvider {
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        if (!"turns".equals(uri.getLastPathSegment())) return null;
+        boolean matches = "matches".equals(uri.getLastPathSegment());
+        if (!matches && !"turns".equals(uri.getLastPathSegment())) return null;
         Context ctx = getContext();
         if (ctx == null) return null;
         Repository repo = new Repository(ctx);
         long now = System.currentTimeMillis();
+        if (matches) {
+            MatrixCursor c = new MatrixCursor(MATCH_COLUMNS);
+            for (TopMatches.Match m : repo.topMatches(now, ZoneId.systemDefault())) {
+                c.addRow(new Object[] {m.title(), m.competition, m.startMs, m.endMs});
+            }
+            c.setNotificationUri(ctx.getContentResolver(), MATCHES);
+            Background.refresh(ctx, now);
+            return c;
+        }
         int seconds = repo.turnSeconds();
         MatrixCursor c = new MatrixCursor(COLUMNS);
         for (Schedule.Turn t : repo.turns(now)) {

@@ -155,6 +155,24 @@ With `game_day_line` (`config.xml`) the games show on one quiet line under the c
 a dot in the team's colour, then the game and when ("Manchester United v Nottingham Forest · Sun 27 Dec · 4:30
 PM"); within a day a countdown ("Kickoff in 3h 20m · ..."); "Live now" during the game. The F1 turn is left out.
 
+## The day's top matches on sport apps (sport_matches)
+
+While the tile of a sport app has focus, Home can show the day's top matches: from the dock a heading and up to three of
+them above it ("TOMORROW · TOP MATCHES", then time, teams and competition), from the grid the top one on a line beside
+the weather. Nothing is shown on other tiles. The owner opts in with two keys (`config.xml`): `sport_matches`, the
+add-on's package, and `sport_matches_apps`, the packages of the apps whose tiles show them. The matches are the
+add-on's; whether an app carries a match is not known to Home.
+
+1. Name a read-only content provider of your own in a `meta-data` on your `<application>`, as for `game_day`, with the
+   name `com.gathin.tvhome.matches`.
+2. Answer a query on that authority's `/matches` path with one row per match of one day, the most important first:
+   `title` (text, "Everton v Manchester City"), `competition` (text), `start_ms` and `end_ms` (integers, epoch
+   milliseconds; between them the row says "Live now", after `end_ms` it is dropped). An empty cursor shows nothing.
+3. Call `notifyChange` on that URI when the rows change. The launcher queries when Home comes back, when Home is pressed
+   on Home, after a match ends, and on each change, and watches only while Home is on screen.
+
+The [Game Day](../addons/README.md) add-on implements this from whole-league soccer calendars the person adds.
+
 ## The weather under the clock (weather_line)
 
 An app can hand Home the weather now, which the launcher shows on one line under the clock: "31°C  Partly

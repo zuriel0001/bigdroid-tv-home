@@ -13,6 +13,9 @@ rotates between your teams every 30 seconds. On any other Android TV home it is 
   personal use. One link per team. It ships with no schedule source of its own (see below).
 - **One turn per team.** Each calendar's next entry within a week takes one turn; a game in two of your calendars
   (following both teams) shows once. Nothing within a week: the panel is hidden.
+- **The day's top matches.** With whole-league soccer calendars and the launcher's `sport_matches`, Home shows the
+  biggest matches of today, or of the next day that has any, while a sport app's tile has focus. How big a match is
+  comes from its clubs and competition (`TopMatches.java`).
 - **No scores.** There is no live data: "Live now" runs from the calendar's start to its end (or a typical game
   length), and no score, period or inning is ever shown, so nothing is spoiled.
 - **The word for the sport.** Each calendar is set to a sport, which sets the word in front of the countdown:

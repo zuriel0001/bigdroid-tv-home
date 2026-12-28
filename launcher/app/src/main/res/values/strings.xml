@@ -160,6 +160,10 @@
     <string name="last_opened">Last opened %1$s</string>
     <!-- game_day: a game on now, in the race panel. -->
     <string name="game_live">Live now</string>
+    <!-- sport_matches: "TOMORROW · TOP MATCHES" above the dock, "Tomorrow 8:15 PM · ..." beside the weather. -->
+    <string name="top_matches">Top matches</string>
+    <string name="matches_today">Today</string>
+    <string name="matches_tomorrow">Tomorrow</string>
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>

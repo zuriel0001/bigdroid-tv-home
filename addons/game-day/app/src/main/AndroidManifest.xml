@@ -38,6 +38,9 @@
         <!-- Clean Your TV launcher, game_day (docs/modules.md): where Home reads each team's next game. -->
         <meta-data android:name="com.gathin.tvhome.games" android:value="io.github.justinnewman.gameday.games" />
 
+        <!-- The same for sport_matches: the day's top matches out of the soccer calendars. -->
+        <meta-data android:name="com.gathin.tvhome.matches" android:value="io.github.justinnewman.gameday.games" />
+
         <!-- Read-only and holding no links: what Home shows anyway. -->
         <provider
             android:name=".GamesProvider"
