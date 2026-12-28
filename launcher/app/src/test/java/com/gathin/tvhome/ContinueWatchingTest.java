@@ -85,4 +85,13 @@ public class ContinueWatchingTest {
         assertEquals(1, back.size());
         assertEquals("New", back.get(0).title);
     }
+
+    @Test
+    public void aLinkMayNameTheTitleByNumber() {
+        org.junit.Assert.assertArrayEquals(new String[] {"movie", "27205"}, ContinueWatching.tmdb("parkynext://play/movie/27205"));
+        org.junit.Assert.assertArrayEquals(new String[] {"series", "1399"},
+                ContinueWatching.tmdb("intent://play/tv/1399/1/1#Intent;scheme=parkynext;end"));
+        org.junit.Assert.assertNull(ContinueWatching.tmdb("parkynext://play/movie/some-name"));
+        org.junit.Assert.assertNull(ContinueWatching.tmdb(null));
+    }
 }

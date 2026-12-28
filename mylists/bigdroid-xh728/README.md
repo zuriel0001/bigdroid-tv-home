@@ -168,6 +168,7 @@ background processes, and SportzX also keeps a foreground service running. Leave
 - Wake the TV before installing Home: replacing it while its own screensaver shows puts the box to sleep, it drops off
   the network, and the installer reports that the launcher did not start.
 - 2026-12-28: Parky publishes only tall posters (about 500 px wide), which Home cropped and stretched. It is in
-  `poster_wide_apps` now: the TV Posters add-on (1.3) sends the title to Cinemeta for a wide picture, which the user agreed
+  `poster_wide_apps` now: the TV Posters add-on (1.4) sends the title to Cinemeta for a wide picture, which the user agreed
   to for Parky; without a match Parky's own poster is shown whole. A black bar saved into a picture is faded into.
-  Parky gives no landscape picture and no year, so of several films or series with one name the best known is shown.
+  Parky has landscape pictures but publishes only the tall one, and its own picture server wants its private key. Its
+  links carry the TMDB number, so the add-on takes the picture of exactly that film or series.

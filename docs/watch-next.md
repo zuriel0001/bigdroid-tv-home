@@ -141,7 +141,8 @@ Some apps publish only a tall poster (Parky: about 500 pixels wide). Behind Home
 shown whole, between the clock and the buttons, over a soft, dimmed copy of itself. For the apps listed in
 `poster_wide_apps` (config.xml, empty by default) the TV Posters add-on also looks for a wide picture: it sends the title
 to Cinemeta, a public film database, and takes a picture only when the title is exactly the same (and the year, when the
-app gives one). Without a match the app's own poster stays.
+app gives one). Parky's links carry the title's number at The Movie Database, which Cinemeta records too, so of several
+with one name the right one is taken. Without a match the app's own poster stays.
 
 ## MovieBox (`moviebox_history`)
 

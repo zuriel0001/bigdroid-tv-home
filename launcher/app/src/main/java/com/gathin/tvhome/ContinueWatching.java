@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The Continue watching row's data: the system's Watch Next table (docs/watch-next.md), read on each Home
@@ -141,7 +143,8 @@ final class ContinueWatching {
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
                 Item item = new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI),
                         progress,
-                        posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c), isEpisode(c)), engaged);
+                        posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c), isEpisode(c),
+                            str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI)), engaged);
                 item.poster = cached(item.posterUri);
                 items.add(item);
             }
@@ -174,7 +177,8 @@ final class ContinueWatching {
                 String title = str(c, TvContract.WatchNextPrograms.COLUMN_TITLE);
                 String poster = str(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI);
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
-                String uri = posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c), isEpisode(c));
+                String uri = posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c), isEpisode(c),
+                            str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI));
                 if (title == null || title.isEmpty() || uri == null) continue;
                 items.add(new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI), -1f,
                         uri, lng(c, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, 0)));
@@ -326,6 +330,15 @@ final class ContinueWatching {
         return new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.poster_wide_apps)));
     }
 
+    private static final Pattern TMDB_LINK = Pattern.compile("://play/(movie|tv)/(\\d{1,9})(?!\\d)");
+
+    /** {"movie" or "series", number} when the row's link names the title by its number at The Movie Database, as Parky's
+     *  parkynext://play/movie/27205 does; else null. */
+    static String[] tmdb(String link) {
+        Matcher m = link == null ? null : TMDB_LINK.matcher(link);
+        return m == null || !m.find() ? null : new String[] {m.group(1).equals("tv") ? "series" : "movie", m.group(2)};
+    }
+
     private static boolean isEpisode(Cursor c) {
         return isNumbered(str(c, TvContract.WatchNextPrograms.COLUMN_SEASON_DISPLAY_NUMBER))
                 || isNumbered(str(c, TvContract.WatchNextPrograms.COLUMN_EPISODE_DISPLAY_NUMBER));
@@ -338,14 +351,19 @@ final class ContinueWatching {
     }
 
     /** wideTitle: null, or the title to find a wide picture by when this one is tall. */
-    private static String posterUri(String poster, boolean posterFetcher, String wideTitle, int year, boolean episode) {
+    private static String posterUri(String poster, boolean posterFetcher, String wideTitle, int year, boolean episode,
+                                    String link) {
         if (isLocal(poster)) return poster;
         if (!posterFetcher || poster == null || !poster.startsWith("https://")) return null;
 
         Uri.Builder uri = new Uri.Builder().scheme("content").authority(POSTER_AUTHORITY).appendPath("poster")
                 .appendQueryParameter("url", poster);
         if (wideTitle != null) uri.appendQueryParameter("title", wideTitle);
-        if (wideTitle != null && episode) uri.appendQueryParameter("kind", "series");
+        if (wideTitle != null) {
+            String[] which = tmdb(link);
+            if (which != null) uri.appendQueryParameter("kind", which[0]).appendQueryParameter("tmdb", which[1]);
+            else if (episode) uri.appendQueryParameter("kind", "series");
+        }
         if (wideTitle != null && year > 0) uri.appendQueryParameter("year", String.valueOf(year));
         return uri.build().toString();
     }
