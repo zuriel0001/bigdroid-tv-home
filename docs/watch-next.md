@@ -153,3 +153,11 @@ minute. They then show like any other app's: Continue watching, the backdrop and
 
 Over adb, keeping any other service: append `com.gathin.tvhome/.MovieBoxReader` to `settings get secure
 enabled_accessibility_services` (separated by `:`) and `settings put secure accessibility_enabled 1`.
+
+Some Allwinner firmware (seen on an XH728, Android 14) empties that list every time another screen takes the focus: its
+window manager switches a Netflix helper (`com.android.nfx`) on for Netflix and writes an empty list for every other app
+(`enableNfxAccessibility` in the log). There, `pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS` lets
+Home put the reader back while MovieBox, opened from Home, is in front; it is taken off again when Home returns. That
+permission can change any secure setting; the launcher also uses it for `restore_key_services` and the standby guard,
+both off by default. The installer takes it back unless it runs with `-RestoreKeyServices`, so grant it again after an
+install.

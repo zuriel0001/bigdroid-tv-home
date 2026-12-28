@@ -1156,6 +1156,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        MovieBoxKeeper.closed();
         resumed = true;
         inFront = true;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
@@ -2427,6 +2428,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (i == null) return;
         try {
             startActivity(i);
+            MovieBoxKeeper.opened(this, item.pkg);
         } catch (RuntimeException e) {
             // ActivityNotFound, or a SecurityException for an intent the app did not export.
             Log.w(ContinueWatching.TAG, "could not open " + item.pkg + ": " + e);

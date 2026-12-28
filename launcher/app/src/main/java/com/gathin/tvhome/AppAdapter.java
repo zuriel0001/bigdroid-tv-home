@@ -562,6 +562,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             ctx.startActivity(i);
             if (cinematic) LastOpened.record(ctx, e.pkg);
             MusicButton.noteOpened(ctx, e.pkg);
+            MovieBoxKeeper.opened(ctx, e.pkg);
             if (advancedEffects && !reducedMotion && ctx instanceof Activity) {
                 ((Activity) ctx).overridePendingTransition(R.anim.app_open_enter, R.anim.app_open_exit);
             }

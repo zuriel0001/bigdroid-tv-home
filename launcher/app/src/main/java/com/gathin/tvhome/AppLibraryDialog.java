@@ -515,6 +515,7 @@ final class AppLibraryDialog {
         try {
             activity.startActivity(intent);
             MusicButton.noteOpened(activity, app.activityInfo.packageName);
+            MovieBoxKeeper.opened(activity, app.activityInfo.packageName);
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(activity, activity.getString(R.string.cant_open, label(app)), Toast.LENGTH_SHORT).show();
         }

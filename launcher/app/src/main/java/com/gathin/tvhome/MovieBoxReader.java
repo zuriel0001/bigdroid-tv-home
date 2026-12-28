@@ -25,6 +25,9 @@ public class MovieBoxReader extends AccessibilityService {
     /** An empty history page may still be loading: only one that stays empty this long means it was cleared. */
     private static final long EMPTY_MS = 4_000;
 
+    /** Switched on by MovieBoxKeeper but another app is in front this long after: MovieBox was left without Home. */
+    private static final long LEFT_MS = 5_000;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable look = this::look;
     private final Runnable watched = this::watched;
@@ -32,6 +35,18 @@ public class MovieBoxReader extends AccessibilityService {
     private String filmTitle;
     private int filmYear;
     private long emptySince;
+
+    /** Bound again after every page change (MovieBoxKeeper), when the page is already drawn: look without an event. */
+    @Override
+    protected void onServiceConnected() {
+        if (!MovieBoxHistory.enabled(this)) return;
+        pending = true;
+        main.postDelayed(look, SETTLE_MS);
+        main.postDelayed(() -> {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root != null && !isMovieBox(root.getPackageName())) MovieBoxKeeper.closed();
+        }, LEFT_MS);
+    }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
