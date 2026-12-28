@@ -566,6 +566,7 @@
     <!-- Apps that publish only tall posters: the TV Posters add-on looks a wide picture up by the title, behind Home and
          in the Posters screensaver (it sends the title to Cinemeta; docs/watch-next.md). Empty by default. -->
     <string-array name="poster_wide_apps" translatable="false">
+        <item>com.parky.app.http</item>
     </string-array>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
