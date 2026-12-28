@@ -32,6 +32,7 @@
     <string-array name="hidden_apps">
         <item>com.mediatek.wwtv.tvcenter</item>
         <item>com.mitv.gallery</item>
+        <item>io.github.justinnewman.gameday</item>
     </string-array>
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
@@ -555,8 +556,15 @@
          match on one line beside the weather): the package of an add-on that publishes them (the Game Day add-on:
          io.github.justinnewman.gameday; contract in docs/modules.md), and the apps' packages. Off while either is
          empty. The launcher only reads and never goes online; the add-on fetches. -->
-    <string name="sport_matches" translatable="false"></string>
+    <string name="sport_matches" translatable="false">io.github.justinnewman.gameday</string>
     <string-array name="sport_matches_apps" translatable="false">
+        <item>com.sportzx.live</item>
+        <item>com.cricfytv.sports</item>
+        <item>com.livxow.tv</item>
+        <item>com.maxliv.live</item>
+        <item>com.rblive77.app</item>
+        <item>com.rblive.tv</item>
+        <item>com.dazn</item>
     </string-array>
     <!-- Continue watching for MovieBox (com.community.mbox.tv), which cannot publish its titles itself: an accessibility
          service that sees MovieBox only reads them off its pages. Off by default; docs/watch-next.md. -->
