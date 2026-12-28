@@ -196,6 +196,7 @@ while the launcher stays offline.
    launcher asks this way only for `moviebox_history` titles; without an answer they show without a poster.
 5. Optional: with both (`poster?url=<https url>&title=<title>&year=<year>`, asked only for apps in `poster_wide_apps`),
    answer with a wide picture found by title when the one at the url is taller than wide. Otherwise answer with the url's.
+   `&kind=series` comes with an episode: a film of the same name is not it.
 
 The [TV Posters](../addons/README.md) add-on implements this.
 

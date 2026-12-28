@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * may ask, and only images from public https addresses, MAX_BYTES at most, are fetched. For a title without a poster of
  * its own, content://com.gathin.tvhome.posters/poster?title=<title>&year=<year, optional> looks one up (TitleLookup).
  * With both a url and a title, the title is looked up only when the url's picture is taller than wide, and only for a
- * wide one; without a match the url's own picture is the answer.
+ * wide one; without a match the url's own picture is the answer. &kind=series looks among series only.
  */
 public final class PosterProvider extends ContentProvider {
     private static final String TAG = "TvPosters";
@@ -67,13 +67,14 @@ public final class PosterProvider extends ContentProvider {
         String url = uri.getQueryParameter("url");
         String title = uri.getQueryParameter("title");
         String year = uri.getQueryParameter("year");
-        if (title != null && url == null) return openByTitle(context, title, year, false);
+        boolean series = "series".equals(uri.getQueryParameter("kind"));
+        if (title != null && url == null) return openByTitle(context, title, year, false, series);
         if (url == null || !url.startsWith("https://")) throw new FileNotFoundException("not an https url");
 
         ParcelFileDescriptor own = open(context, url, url);
         if (title == null || !isTall(file(context, url))) return own;
         try {
-            ParcelFileDescriptor wide = openByTitle(context, title, year, true);
+            ParcelFileDescriptor wide = openByTitle(context, title, year, true, series);
             closeQuietly(own);
             return wide;
         } catch (FileNotFoundException none) {
@@ -100,10 +101,10 @@ public final class PosterProvider extends ContentProvider {
         return new File(new File(context.getCacheDir(), "posters"), sha1(key));
     }
 
-    private static ParcelFileDescriptor openByTitle(Context context, String title, String yearText, boolean wide)
+    private static ParcelFileDescriptor openByTitle(Context context, String title, String yearText, boolean wide, boolean series)
             throws FileNotFoundException {
         int year = yearText != null && yearText.matches("\\d{4}") ? Integer.parseInt(yearText) : 0;
-        String key = (wide ? "wide:" : "title:") + year + ':' + TitleLookup.key(title);
+        String key = (wide ? "wide:" : "title:") + (series ? "series:" : "") + year + ':' + TitleLookup.key(title);
         if (file(context, key).exists()) return open(context, key, null);
         Long until = MISSES.get(key);
         if (until != null && SystemClock.elapsedRealtime() < until) {
@@ -111,7 +112,7 @@ public final class PosterProvider extends ContentProvider {
         }
         String url;
         try {
-            url = TitleLookup.find(title, year, wide, PosterProvider::text);
+            url = TitleLookup.find(title, year, wide, series, PosterProvider::text);
         } catch (IOException | RuntimeException e) {
             // No title in the log: it names what was watched. Not a miss either: the network may be back next time.
             Log.w(TAG, "title not looked up: " + e.getClass().getSimpleName());

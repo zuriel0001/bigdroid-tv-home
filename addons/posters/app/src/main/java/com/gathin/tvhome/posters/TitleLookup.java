@@ -39,10 +39,11 @@ final class TitleLookup {
     private TitleLookup() {
     }
 
-    /** The picture's https address, or null when no title matches. wideOnly: a poster does not do, only a wide picture. */
-    static String find(String title, int year, boolean wideOnly, Fetcher fetcher) throws IOException {
+    /** The picture's https address, or null when no title matches. wideOnly: a poster does not do, only a wide picture.
+     *  series: what was watched is an episode, so a film of the same name is not it. */
+    static String find(String title, int year, boolean wideOnly, boolean series, Fetcher fetcher) throws IOException {
         List<Match> all = new ArrayList<>();
-        for (String type : new String[] {"movie", "series"}) {
+        for (String type : series ? new String[] {"series"} : new String[] {"movie", "series"}) {
             String url = String.format(Locale.ROOT, SEARCH, type, URLEncoder.encode(plain(title), "UTF-8").replace("+", "%20"));
             all.addAll(parse(fetcher.text(url, MAX_JSON), wideOnly));
             if (year > 0) {

@@ -42,10 +42,18 @@ public class TitleLookupTest {
     @Test
     public void aTallPosterIsNoWidePicture() throws java.io.IOException {
         String json = "{\"metas\":[{\"name\":\"Dune\",\"releaseInfo\":\"2021\",\"poster\":\"https://p\"}]}";
-        assertEquals("https://p", TitleLookup.find("Dune", 2021, false, (url, max) -> json));
-        assertNull(TitleLookup.find("Dune", 2021, true, (url, max) -> json));
+        assertEquals("https://p", TitleLookup.find("Dune", 2021, false, false, (url, max) -> json));
+        assertNull(TitleLookup.find("Dune", 2021, true, false, (url, max) -> json));
         String both = json.replace("}]}", ",\"background\":\"https://b\"}]}");
-        assertEquals("https://b", TitleLookup.find("Dune", 2021, true, (url, max) -> both));
+        assertEquals("https://b", TitleLookup.find("Dune", 2021, true, false, (url, max) -> both));
+    }
+
+    @Test
+    public void anEpisodeIsNotAFilmOfTheSameName() throws java.io.IOException {
+        TitleLookup.Fetcher both = (url, max) -> "{\"metas\":[{\"name\":\"Emma\",\"background\":\"https://"
+                + (url.contains("/series/") ? "series" : "film") + "\"}]}";
+        assertEquals("https://film", TitleLookup.find("Emma", 0, true, false, both));
+        assertEquals("https://series", TitleLookup.find("Emma", 0, true, true, both));
     }
 
     @Test

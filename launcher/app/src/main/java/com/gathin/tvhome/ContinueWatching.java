@@ -141,7 +141,7 @@ final class ContinueWatching {
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
                 Item item = new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI),
                         progress,
-                        posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c)), engaged);
+                        posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c), isEpisode(c)), engaged);
                 item.poster = cached(item.posterUri);
                 items.add(item);
             }
@@ -174,7 +174,7 @@ final class ContinueWatching {
                 String title = str(c, TvContract.WatchNextPrograms.COLUMN_TITLE);
                 String poster = str(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI);
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
-                String uri = posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c));
+                String uri = posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c), isEpisode(c));
                 if (title == null || title.isEmpty() || uri == null) continue;
                 items.add(new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI), -1f,
                         uri, lng(c, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, 0)));
@@ -326,6 +326,11 @@ final class ContinueWatching {
         return new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.poster_wide_apps)));
     }
 
+    private static boolean isEpisode(Cursor c) {
+        return isNumbered(str(c, TvContract.WatchNextPrograms.COLUMN_SEASON_DISPLAY_NUMBER))
+                || isNumbered(str(c, TvContract.WatchNextPrograms.COLUMN_EPISODE_DISPLAY_NUMBER));
+    }
+
     /** "2002-12-19" or "2002"; 0 when the app gives none. */
     private static int year(Cursor c) {
         String date = str(c, TvContract.WatchNextPrograms.COLUMN_RELEASE_DATE);
@@ -333,13 +338,14 @@ final class ContinueWatching {
     }
 
     /** wideTitle: null, or the title to find a wide picture by when this one is tall. */
-    private static String posterUri(String poster, boolean posterFetcher, String wideTitle, int year) {
+    private static String posterUri(String poster, boolean posterFetcher, String wideTitle, int year, boolean episode) {
         if (isLocal(poster)) return poster;
         if (!posterFetcher || poster == null || !poster.startsWith("https://")) return null;
 
         Uri.Builder uri = new Uri.Builder().scheme("content").authority(POSTER_AUTHORITY).appendPath("poster")
                 .appendQueryParameter("url", poster);
         if (wideTitle != null) uri.appendQueryParameter("title", wideTitle);
+        if (wideTitle != null && episode) uri.appendQueryParameter("kind", "series");
         if (wideTitle != null && year > 0) uri.appendQueryParameter("year", String.valueOf(year));
         return uri.build().toString();
     }
