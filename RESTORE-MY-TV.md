@@ -65,6 +65,9 @@ foreach ($l in '1-telemetry-ads','2-factory-test','3-unused-preloads','4-vendor-
 }
 ```
 
+For the hotspot, set its name and password again with
+`powershell -ExecutionPolicy Bypass -File mylists\bigdroid-xh728\hotspot\set-hotspot.ps1`.
+
 By hand afterwards: install Gboard from the Play Store and make it the keyboard, choose New Abirem in the Weather app,
 and put the dock in order (hold OK on a tile): Netfly, Parky, MovieBox, SportzX, Bloomberg. The voice settings are in
 `mylists\bigdroid-xh728\README.md`. Switch USB debugging off when done.

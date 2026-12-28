@@ -3809,7 +3809,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         open(i != null ? i : systemIntent(Settings.ACTION_WIFI_SETTINGS));
     }
 
-    /** hotspot_menu: the network settings and the box's hotspot. Its name and password can change only while it is off. */
+    /** hotspot_menu: the network settings and the box's hotspot. */
     private void showNetworkMenu() {
         boolean on = Hotspot.isOn(this);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
@@ -3820,19 +3820,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         TextView status = row.findViewById(R.id.status);
         status.setText(on ? R.string.hotspot_is_on : R.string.hotspot_is_off);
         status.setVisibility(View.VISIBLE);
-        if (!on) {
-            addHotspotPage(rows, popup, R.string.hotspot_name, Hotspot.NAME_PAGE);
-            addHotspotPage(rows, popup, R.string.hotspot_password, Hotspot.PASSWORD_PAGE);
-        }
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (240 * density), panel.getMeasuredWidth()));
         dropIn(popup, panel, btnWifi, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
         rows.getChildAt(0).requestFocus();
-    }
-
-    private void addHotspotPage(LinearLayout rows, PopupWindow popup, int title, String activity) {
-        Intent page = Hotspot.page(this, activity);
-        if (page != null) addMenuRow(rows, popup, getString(title), null, () -> open(page));
     }
 
     private void switchHotspot(boolean on) {

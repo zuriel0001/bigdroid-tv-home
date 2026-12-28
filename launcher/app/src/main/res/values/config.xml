@@ -573,8 +573,8 @@
     <!-- A screensaver of the posters of what was watched (the TV's Watch Next list), one at a time with a slow zoom
          and crossfade, the title small at the bottom left and the time at the bottom right. Off by default; pick
          "Posters" as the screensaver once on. poster_dream_apps limits it to some apps; empty = every app. -->
-    <!-- OK on the network button opens a small menu: network settings, and the box's own Wi-Fi hotspot with its name and
-         password, for boxes that can share their connection but hide it in Settings. Holding OK still opens Wi-Fi
+    <!-- OK on the network button opens a small menu: network settings, and the box's own Wi-Fi hotspot on or off,
+         for boxes that can share their connection but hide it in Settings. Holding OK still opens Wi-Fi
          settings. Needs "Modify system settings" (appops set com.gathin.tvhome WRITE_SETTINGS allow). docs/modules.md -->
     <bool name="hotspot_menu">true</bool>
     <!-- A round music note in the top bar: OK lists every music player on the TV, the one used last first and already

@@ -50,8 +50,6 @@
     <string name="hotspot">Hotspot</string>
     <string name="hotspot_is_on">On</string>
     <string name="hotspot_is_off">Off</string>
-    <string name="hotspot_name">Hotspot name</string>
-    <string name="hotspot_password">Hotspot password</string>
     <string name="hotspot_started">Hotspot is on</string>
     <string name="hotspot_stopped">Hotspot is off</string>
     <string name="hotspot_failed">The hotspot could not be switched</string>

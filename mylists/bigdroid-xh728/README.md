@@ -181,3 +181,11 @@ background processes, and SportzX also keeps a foreground service running. Leave
   leagues' own, not a list of what an app carries. The calendars' list is `addons/game-day/calendars.txt` (not in git);
   send it again with `addons\game-day\setup.ps1 -TvHost 192.168.2.163`. Off: empty `sport_matches` and install Home.
   For one app, new ones included: hold OK on its tile, Show matches or Hide matches.
+
+## Hotspot from Home (2026-12-28)
+- The box can share its cable internet as Wi-Fi (2.4 GHz, up to 16 devices); the maker hid the switch in Settings.
+  Home has it now: network button (top right) > Hotspot. Holding OK on that button still opens the network settings.
+- Name and password are set from the PC, because the box's own pages for them do not save outside the hidden page:
+  powershell -ExecutionPolicy Bypass -File mylists\bigdroid-xh728\hotspot\set-hotspot.ps1
+  It asks for both and keeps nothing on the PC. USB debugging must be on for it, not for using the hotspot.
+- Expected to be off again after a restart of the box. hotspot-setup.jar is built from HotspotSetup.java (javac, then d8).

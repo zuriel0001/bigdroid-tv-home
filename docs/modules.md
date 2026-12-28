@@ -223,9 +223,9 @@ The [TV Posters](../addons/README.md) add-on implements this.
 ## Hotspot (`hotspot_menu`)
 
 Some boxes can share their connection over Wi-Fi but hide the page for it in Settings. With `hotspot_menu` on (config.xml,
-off by default) OK on the network button opens a small menu: network settings, the hotspot with its state, and, while it is
-off, its name and password. The last two are the box's own pages (`com.android.tv.settings`, shown only where they exist);
-Home never reads the password. Holding OK opens Wi-Fi settings as before. It needs Android 11 or newer and "Modify system
+off by default) OK on the network button opens a small menu: network settings, and the hotspot with its
+state, which OK switches. Home cannot read or change its name and password: Android keeps those for system apps, so they
+are the box's own until set over ADB. Holding OK opens Wi-Fi settings as before. It needs Android 11 or newer and "Modify system
 settings" (`appops set com.gathin.tvhome WRITE_SETTINGS allow`). Android switches an unused hotspot off after about ten
 minutes, and a restart switches it off too.
 

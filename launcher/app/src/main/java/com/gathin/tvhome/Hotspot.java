@@ -17,12 +17,9 @@ import java.util.function.Consumer;
 /**
  * hotspot_menu (config.xml): the box's own Wi-Fi hotspot, switched from the network button. Some boxes can share their
  * connection but hide the page for it in Settings. Android lets an app holding "Modify system settings" start and stop
- * it. The name and password stay Android's: Home cannot read them, and opens the box's own pages to change them.
+ * it. The name and password stay Android's: Home can neither read nor change them.
  */
 final class Hotspot {
-    private static final String SETTINGS = "com.android.tv.settings";
-    static final String NAME_PAGE = SETTINGS + ".connectivity.HotspotNameActivity";
-    static final String PASSWORD_PAGE = SETTINGS + ".connectivity.HotspotPasswordActivity";
     /** TetheringManager.TETHERING_WIFI and the broadcast Android keeps with what is being shared now. */
     private static final int WIFI = 0;
     private static final String STATE = "android.net.conn.TETHER_STATE_CHANGED";
@@ -43,12 +40,6 @@ final class Hotspot {
             if (name != null && (name.startsWith("wlan") || name.startsWith("ap") || name.startsWith("swlan"))) return true;
         }
         return false;
-    }
-
-    /** The box's page for the name or the password, or null when it has none. */
-    static Intent page(Context ctx, String activity) {
-        Intent i = new Intent().setClassName(SETTINGS, activity);
-        return i.resolveActivity(ctx.getPackageManager()) != null ? i : null;
     }
 
     /** Starts the hotspot; done gets true once it runs, false when the box refuses. */

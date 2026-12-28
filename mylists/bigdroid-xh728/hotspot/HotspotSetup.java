@@ -1,0 +1,39 @@
+import android.net.wifi.SoftApConfiguration;
+import android.os.IBinder;
+
+import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
+
+/** Run by set-hotspot.ps1 on the TV as the ADB shell: reads name, password and keep/auto from a file, saves them. */
+public class HotspotSetup {
+    public static void main(String[] a) throws Exception {
+        try {
+            IBinder b = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "wifi");
+            Object wifi = Class.forName("android.net.wifi.IWifiManager$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
+            Class<?> api = Class.forName("android.net.wifi.IWifiManager");
+            Class<?> conf = SoftApConfiguration.class;
+            Class<?> maker = Class.forName("android.net.wifi.SoftApConfiguration$Builder");
+            if (a.length > 0) {
+                List<String> in = Files.readAllLines(Paths.get(a[0]), StandardCharsets.UTF_8);
+                Object now = api.getMethod("getSoftApConfiguration").invoke(wifi);
+                Object m = maker.getConstructor(conf).newInstance(now);
+                maker.getMethod("setSsid", String.class).invoke(m, in.get(0));
+                maker.getMethod("setPassphrase", String.class, int.class).invoke(m, in.get(1), SoftApConfiguration.SECURITY_TYPE_WPA2_PSK);
+                maker.getMethod("setAutoShutdownEnabled", boolean.class).invoke(m, !"keep".equals(in.get(2)));
+                Object ok = api.getMethod("setSoftApConfiguration", conf, String.class)
+                        .invoke(wifi, maker.getMethod("build").invoke(m), "com.android.shell");
+                if (!Boolean.TRUE.equals(ok)) throw new IllegalStateException("the TV refused the settings");
+            }
+            SoftApConfiguration c = (SoftApConfiguration) api.getMethod("getSoftApConfiguration").invoke(wifi);
+            System.out.println("HOTSPOT name=" + c.getSsid() + " security=" + (c.getSecurityType() == 1 ? "WPA2" : c.getSecurityType())
+                    + " switches-off-when-unused=" + conf.getMethod("isAutoShutdownEnabled").invoke(c));
+        } catch (InvocationTargetException e) {
+            System.out.println("FAILED " + e.getCause());
+        } catch (Exception e) {
+            System.out.println("FAILED " + e);
+        }
+    }
+}
