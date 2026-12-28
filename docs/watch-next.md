@@ -135,6 +135,14 @@ limits it to some apps (empty: every app). With no poster to show it is the cloc
 the apps published, offline like the rest of the launcher. Make it the screensaver in Settings, or over adb:
 `settings put secure screensaver_components com.gathin.tvhome/.PosterDream`.
 
+## Tall posters (`poster_wide_apps`)
+
+Some apps publish only a tall poster (Parky: about 500 pixels wide). Behind Home (`continue_backdrop`) such a poster is
+shown whole, between the clock and the buttons, over a soft, dimmed copy of itself. For the apps listed in
+`poster_wide_apps` (config.xml, empty by default) the TV Posters add-on also looks for a wide picture: it sends the title
+to Cinemeta, a public film database, and takes a picture only when the title is exactly the same (and the year, when the
+app gives one). Without a match the app's own poster stays.
+
 ## MovieBox (`moviebox_history`)
 
 MovieBox (`com.community.mbox.tv`, checked on 1.2.4.1214.03) lacks `WRITE_EPG_DATA`, so it puts nothing in Watch Next,

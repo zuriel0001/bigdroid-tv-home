@@ -75,6 +75,7 @@ EXEMPT = {
     "music_button": "docs/modules.md: a build setting that adds a top bar button",
     "poster_dream": "docs/watch-next.md: a build setting that turns on a screensaver",
     "poster_dream_apps": "docs/watch-next.md: a build setting, the apps whose posters the screensaver shows",
+    "poster_wide_apps": "docs/watch-next.md: a build setting, apps whose titles the add-on looks up online",
     "home_stops_apps": "docs/voice-typing.md: a build setting, a list of apps to close in the background",
     "voice_typing_key": "docs/voice-typing.md: a build setting that enables an accessibility helper",
 }
@@ -93,6 +94,7 @@ EXEMPT_READERS = {
     "music_button": ("MainActivity.java", "R.bool.music_button"),
     "poster_dream": ("PosterDream.java", "R.bool.poster_dream"),
     "poster_dream_apps": ("PosterDream.java", "R.array.poster_dream_apps"),
+    "poster_wide_apps": ("ContinueWatching.java", "R.array.poster_wide_apps"),
     "home_stops_apps": ("MainActivity.java", "R.array.home_stops_apps"),
     "voice_typing_key": ("VoiceTypingService.java", "R.bool.voice_typing_key"),
 }

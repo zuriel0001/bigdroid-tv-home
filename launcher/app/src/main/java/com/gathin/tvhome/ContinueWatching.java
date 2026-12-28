@@ -14,6 +14,7 @@ import android.util.Log;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -94,6 +95,7 @@ final class ContinueWatching {
             TvContract.WatchNextPrograms.COLUMN_SEASON_DISPLAY_NUMBER,
             TvContract.WatchNextPrograms.COLUMN_EPISODE_DISPLAY_NUMBER,
             TvContract.WatchNextPrograms.COLUMN_EPISODE_TITLE,
+            TvContract.WatchNextPrograms.COLUMN_RELEASE_DATE,
     };
 
     /** Runs on a background thread. Never throws: any failure is one log line and an empty list. */
@@ -111,6 +113,7 @@ final class ContinueWatching {
         long now = System.currentTimeMillis();
         Map<String, Integer> perPackage = new TreeMap<>();
         boolean posterFetcher = hasPosterFetcher(context);
+        Set<String> wideApps = wideApps(context);
         // No selection: a caller without ACCESS_ALL_EPG_DATA gets a SecurityException when it passes one.
         try (Cursor c = cr.query(TvContract.WatchNextPrograms.CONTENT_URI, COLUMNS, null, null, null)) {
             if (c == null) {
@@ -137,7 +140,8 @@ final class ContinueWatching {
                 String poster = str(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI);
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
                 Item item = new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI),
-                        progress, posterUri(poster, posterFetcher), engaged);
+                        progress,
+                        posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c)), engaged);
                 item.poster = cached(item.posterUri);
                 items.add(item);
             }
@@ -161,6 +165,7 @@ final class ContinueWatching {
     static List<Item> withPosters(Context context, Set<String> apps) {
         List<Item> items = new ArrayList<>();
         boolean posterFetcher = hasPosterFetcher(context);
+        Set<String> wideApps = wideApps(context);
         try (Cursor c = context.getContentResolver().query(TvContract.WatchNextPrograms.CONTENT_URI, COLUMNS, null, null, null)) {
             while (c != null && c.moveToNext()) {
                 String pkg = str(c, TvContract.WatchNextPrograms.COLUMN_PACKAGE_NAME);
@@ -169,7 +174,7 @@ final class ContinueWatching {
                 String title = str(c, TvContract.WatchNextPrograms.COLUMN_TITLE);
                 String poster = str(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI);
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
-                String uri = posterUri(poster, posterFetcher);
+                String uri = posterUri(poster, posterFetcher, wideApps.contains(pkg) ? title : null, year(c));
                 if (title == null || title.isEmpty() || uri == null) continue;
                 items.add(new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI), -1f,
                         uri, lng(c, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, 0)));
@@ -316,12 +321,27 @@ final class ContinueWatching {
         return "content".equals(scheme) || "android.resource".equals(scheme) || "file".equals(scheme);
     }
 
-    private static String posterUri(String poster, boolean posterFetcher) {
+    /** poster_wide_apps: apps whose tall posters the TV Posters add-on may replace with a wide picture found by title. */
+    private static Set<String> wideApps(Context context) {
+        return new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.poster_wide_apps)));
+    }
+
+    /** "2002-12-19" or "2002"; 0 when the app gives none. */
+    private static int year(Cursor c) {
+        String date = str(c, TvContract.WatchNextPrograms.COLUMN_RELEASE_DATE);
+        return date != null && date.matches("(19|20)\\d\\d(\\D.*)?") ? Integer.parseInt(date.substring(0, 4)) : 0;
+    }
+
+    /** wideTitle: null, or the title to find a wide picture by when this one is tall. */
+    private static String posterUri(String poster, boolean posterFetcher, String wideTitle, int year) {
         if (isLocal(poster)) return poster;
         if (!posterFetcher || poster == null || !poster.startsWith("https://")) return null;
 
-        return new Uri.Builder().scheme("content").authority(POSTER_AUTHORITY).appendPath("poster")
-                .appendQueryParameter("url", poster).build().toString();
+        Uri.Builder uri = new Uri.Builder().scheme("content").authority(POSTER_AUTHORITY).appendPath("poster")
+                .appendQueryParameter("url", poster);
+        if (wideTitle != null) uri.appendQueryParameter("title", wideTitle);
+        if (wideTitle != null && year > 0) uri.appendQueryParameter("year", String.valueOf(year));
+        return uri.build().toString();
     }
 
     /** Signed like this app, as the posters' URLs name what was watched. */

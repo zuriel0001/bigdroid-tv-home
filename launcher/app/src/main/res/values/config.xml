@@ -563,6 +563,10 @@
     <bool name="poster_dream">true</bool>
     <string-array name="poster_dream_apps" translatable="false">
     </string-array>
+    <!-- Apps that publish only tall posters: the TV Posters add-on looks a wide picture up by the title, behind Home and
+         in the Posters screensaver (it sends the title to Cinemeta; docs/watch-next.md). Empty by default. -->
+    <string-array name="poster_wide_apps" translatable="false">
+    </string-array>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100

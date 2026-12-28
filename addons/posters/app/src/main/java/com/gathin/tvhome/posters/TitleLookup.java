@@ -39,12 +39,12 @@ final class TitleLookup {
     private TitleLookup() {
     }
 
-    /** The picture's https address, or null when no title matches. */
-    static String find(String title, int year, Fetcher fetcher) throws IOException {
+    /** The picture's https address, or null when no title matches. wideOnly: a poster does not do, only a wide picture. */
+    static String find(String title, int year, boolean wideOnly, Fetcher fetcher) throws IOException {
         List<Match> all = new ArrayList<>();
         for (String type : new String[] {"movie", "series"}) {
             String url = String.format(Locale.ROOT, SEARCH, type, URLEncoder.encode(plain(title), "UTF-8").replace("+", "%20"));
-            all.addAll(parse(fetcher.text(url, MAX_JSON)));
+            all.addAll(parse(fetcher.text(url, MAX_JSON), wideOnly));
             if (year > 0) {
                 Match m = pick(all, title, year);
                 if (m != null) return m.picture;
@@ -54,14 +54,14 @@ final class TitleLookup {
         return m == null ? null : m.picture;
     }
 
-    private static List<Match> parse(String json) throws IOException {
+    private static List<Match> parse(String json, boolean wideOnly) throws IOException {
         List<Match> out = new ArrayList<>();
         try {
             JSONArray metas = new JSONObject(json).optJSONArray("metas");
             for (int i = 0; metas != null && i < metas.length(); i++) {
                 JSONObject m = metas.getJSONObject(i);
                 String picture = m.optString("background", "");
-                if (!picture.startsWith("https://")) picture = m.optString("poster", "");
+                if (!picture.startsWith("https://") && !wideOnly) picture = m.optString("poster", "");
                 if (picture.startsWith("https://")) {
                     out.add(new Match(m.optString("name", ""), m.optString("releaseInfo", ""), picture));
                 }

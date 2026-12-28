@@ -5,6 +5,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
@@ -33,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * it back as a file: content://com.gathin.tvhome.posters/poster?url=<https url>. Only apps signed like this one
  * may ask, and only images from public https addresses, MAX_BYTES at most, are fetched. For a title without a poster of
  * its own, content://com.gathin.tvhome.posters/poster?title=<title>&year=<year, optional> looks one up (TitleLookup).
+ * With both a url and a title, the title is looked up only when the url's picture is taller than wide, and only for a
+ * wide one; without a match the url's own picture is the answer.
  */
 public final class PosterProvider extends ContentProvider {
     private static final String TAG = "TvPosters";
@@ -42,6 +45,9 @@ public final class PosterProvider extends ContentProvider {
     private static final int TIMEOUT_MS = 8000;
     /** A title nothing was found for is not looked up again this long: Home asks on every return to it. */
     private static final long MISS_MS = 6L * 60 * 60 * 1000;
+    /** A wide picture that could not be had, though the app's own poster could: tried again after this long. */
+    private static final long RETRY_MS = 2L * 60 * 1000;
+    /** Until when (elapsedRealtime) a title is not looked up. */
     private static final Map<String, Long> MISSES = new ConcurrentHashMap<>();
 
     @Override
@@ -60,34 +66,68 @@ public final class PosterProvider extends ContentProvider {
         }
         String url = uri.getQueryParameter("url");
         String title = uri.getQueryParameter("title");
-        if (title != null && url == null) return openByTitle(context, title, uri.getQueryParameter("year"));
+        String year = uri.getQueryParameter("year");
+        if (title != null && url == null) return openByTitle(context, title, year, false);
         if (url == null || !url.startsWith("https://")) throw new FileNotFoundException("not an https url");
 
-        return open(context, url, url);
+        ParcelFileDescriptor own = open(context, url, url);
+        if (title == null || !isTall(file(context, url))) return own;
+        try {
+            ParcelFileDescriptor wide = openByTitle(context, title, year, true);
+            closeQuietly(own);
+            return wide;
+        } catch (FileNotFoundException none) {
+            return own;
+        }
     }
 
-    private static ParcelFileDescriptor openByTitle(Context context, String title, String yearText)
+    private static boolean isTall(File image) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(image.getPath(), bounds);
+        return bounds.outHeight > bounds.outWidth;
+    }
+
+    private static void closeQuietly(ParcelFileDescriptor fd) {
+        try {
+            fd.close();
+        } catch (IOException ignored) {
+            // Nothing was written to it.
+        }
+    }
+
+    private static File file(Context context, String key) {
+        return new File(new File(context.getCacheDir(), "posters"), sha1(key));
+    }
+
+    private static ParcelFileDescriptor openByTitle(Context context, String title, String yearText, boolean wide)
             throws FileNotFoundException {
         int year = yearText != null && yearText.matches("\\d{4}") ? Integer.parseInt(yearText) : 0;
-        String key = "title:" + year + ':' + TitleLookup.key(title);
-        if (new File(new File(context.getCacheDir(), "posters"), sha1(key)).exists()) return open(context, key, null);
-        Long missed = MISSES.get(key);
-        if (missed != null && SystemClock.elapsedRealtime() - missed < MISS_MS) {
+        String key = (wide ? "wide:" : "title:") + year + ':' + TitleLookup.key(title);
+        if (file(context, key).exists()) return open(context, key, null);
+        Long until = MISSES.get(key);
+        if (until != null && SystemClock.elapsedRealtime() < until) {
             throw new FileNotFoundException("no poster for this title");
         }
         String url;
         try {
-            url = TitleLookup.find(title, year, PosterProvider::text);
+            url = TitleLookup.find(title, year, wide, PosterProvider::text);
         } catch (IOException | RuntimeException e) {
             // No title in the log: it names what was watched. Not a miss either: the network may be back next time.
             Log.w(TAG, "title not looked up: " + e.getClass().getSimpleName());
+            if (wide) MISSES.put(key, SystemClock.elapsedRealtime() + RETRY_MS);
             throw new FileNotFoundException("lookup failed");
         }
         if (url == null) {
-            MISSES.put(key, SystemClock.elapsedRealtime());
+            MISSES.put(key, SystemClock.elapsedRealtime() + MISS_MS);
             throw new FileNotFoundException("no poster for this title");
         }
-        return open(context, key, url);
+        try {
+            return open(context, key, url);
+        } catch (FileNotFoundException e) {
+            if (wide) MISSES.put(key, SystemClock.elapsedRealtime() + RETRY_MS);
+            throw e;
+        }
     }
 
     private static String text(String url, int maxBytes) throws IOException {
@@ -109,7 +149,7 @@ public final class PosterProvider extends ContentProvider {
     private static ParcelFileDescriptor open(Context context, String key, String url) throws FileNotFoundException {
         File dir = new File(context.getCacheDir(), "posters");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new FileNotFoundException("no cache folder");
-        File file = new File(dir, sha1(key));
+        File file = file(context, key);
         if (!file.exists()) {
             if (url == null) throw new FileNotFoundException("gone from the cache");
             fetch(url, file);

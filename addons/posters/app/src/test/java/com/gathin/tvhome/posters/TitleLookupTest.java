@@ -40,6 +40,15 @@ public class TitleLookupTest {
     }
 
     @Test
+    public void aTallPosterIsNoWidePicture() throws java.io.IOException {
+        String json = "{\"metas\":[{\"name\":\"Dune\",\"releaseInfo\":\"2021\",\"poster\":\"https://p\"}]}";
+        assertEquals("https://p", TitleLookup.find("Dune", 2021, false, (url, max) -> json));
+        assertNull(TitleLookup.find("Dune", 2021, true, (url, max) -> json));
+        String both = json.replace("}]}", ",\"background\":\"https://b\"}]}");
+        assertEquals("https://b", TitleLookup.find("Dune", 2021, true, (url, max) -> both));
+    }
+
+    @Test
     public void titlesAreComparedWithoutTheirDecoration() {
         assertEquals("Dune", TitleLookup.plain("Dune [English]"));
         assertEquals("Loki", TitleLookup.plain("Loki Season 2"));

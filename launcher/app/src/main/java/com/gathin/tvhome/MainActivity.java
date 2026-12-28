@@ -2560,7 +2560,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         Context app = getApplicationContext();
         new Thread(() -> {
-            Bitmap b = ContinueWatching.loadBackdrop(app, item, clear);
+            Bitmap b = TallPoster.asWide(ContinueWatching.loadBackdrop(app, item, clear));
             runOnUiThread(() -> {
                 if (backdrop == null || item != backdropItem || isFinishing() || isDestroyed()) return;
                 if (b == null) {
