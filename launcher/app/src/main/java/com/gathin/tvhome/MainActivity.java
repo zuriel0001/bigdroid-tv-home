@@ -3358,8 +3358,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 root.offsetDescendantRectToMyCoords(grid, g);
                 float dockTop = g.top + grid.getPaddingTop() + (6 + 8) * density;
                 float title = hero.getVisibility() == View.VISIBLE ? hero.getHeight() + 28 * density : 0;
-                v.setX(60 * density);
-                v.setY(dockTop - 26 * density - title - v.getHeight());
+                v.setX(57 * density);
+                v.setY(dockTop - 38 * density - title - v.getHeight());
             } else {
                 View weather = weatherText.getVisibility() == View.VISIBLE ? weatherText : findViewById(R.id.leftBlock);
                 Rect w = new Rect(0, 0, weather.getWidth(), weather.getHeight());
