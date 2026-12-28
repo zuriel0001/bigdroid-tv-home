@@ -130,7 +130,7 @@ public class PosterDream extends DreamService {
         caption = text;
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        lp.setMargins(dp(64), 0, dp(420), dp(52));
+        lp.setMargins(dp(64), 0, dp(184), dp(52));   // up to the clock ("12:36 PM" at its own margin) and a gap
         root.addView(text, lp);
 
         TextClock clock = new TextClock(this);
