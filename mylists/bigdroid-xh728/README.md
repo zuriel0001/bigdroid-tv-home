@@ -3,7 +3,7 @@
 To bring the box or the PC back from the backup, see RESTORE-MY-TV.md in the main folder.
 
 Set up on 2026-12-20. Box IP at the time: 192.168.2.163 (check Settings > Network if it changed).
-Run every command below from this folder: C:\Users\zuriel\Desktop\cleanyourtv
+Run every command below from this folder: C:\Users\zuriel\Desktop\bigdroid-tv-home
 Network debugging must be ON on the box for any of them (Settings > Device Preferences > About > Build x7, then Developer options).
 
 ## What was changed

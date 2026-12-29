@@ -20,7 +20,7 @@ again from where you got them; their names are in `tv-state\apps-installed.txt`.
 
 ## A. The PC was lost or changed
 
-1. Unzip to `Desktop\cleanyourtv`, install Python 3, open PowerShell in the folder and run
+1. Unzip to `Desktop\bigdroid-tv-home`, install Python 3, open PowerShell in the folder and run
    `py -3 -m venv tools\venv` and then `tools\venv\Scripts\python.exe -m pip install -r tools\requirements.txt`.
 2. Only to change and rebuild our apps: install JDK 17 and the Android SDK (platform 34, build-tools 34), and copy
    `debug.keystore` from the `signing` folder to `C:\Users\<you>\.android\`. With another key the TV refuses the
