@@ -198,5 +198,10 @@ background processes, and SportzX also keeps a foreground service running. Leave
   points to it). It cannot be done on the TV: only the maker's hidden page saves them, and Android lets no added app do it.
 - Stays on with no device connected since 2026-12-29 (the user's choice): set-hotspot.ps1 -WhenUnused keep. To have it switch
   off after ten unused minutes again: -WhenUnused off. "Change TV hotspot" also asks this: answer y to keep it on.
+- On whenever the box is on, also with the TV off (hotspot_stays_on, 2026-12-29): the firmware turns Android's data saver on
+  30 minutes into standby (alarm QUICK_DOZE, then the setting device_idle_quick_doze), which stops every hotspot. Home starts
+  it again within seconds and keeps the box from suspending while the hotspot is switched on. Needed once over ADB, kept over
+  restarts and updates of Home: dumpsys deviceidle whitelist +com.gathin.tvhome
+  Quick test without waiting: with the TV asleep, settings put system device_idle_quick_doze 1 (waking puts it back to 0).
 - Click sounds: the firmware turned them back on just after Home had switched them off at a start. Home now answers that
   change itself within a second or so (HomeChores.watchSoundEffects); checked after a restart on 2026-12-29.

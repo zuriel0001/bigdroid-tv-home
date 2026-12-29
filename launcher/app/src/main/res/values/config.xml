@@ -580,7 +580,7 @@
     <!-- The hotspot stays on until it is switched off by hand, also while the TV sleeps: Home starts it again when Android
          stops it and keeps the box from suspending meanwhile. Off by default. Also needs
          dumpsys deviceidle whitelist +com.gathin.tvhome. docs/modules.md -->
-    <bool name="hotspot_stays_on">false</bool>
+    <bool name="hotspot_stays_on">true</bool>
     <!-- A round music note in the top bar: OK lists every music player on the TV, the one used last first and already
          highlighted; holding OK opens that one straight away. A player opened from a tile counts as used. Off by default. -->
     <bool name="music_button">true</bool>

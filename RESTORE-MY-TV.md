@@ -47,6 +47,7 @@ foreach ($f in '1-home-launcher','2-tv-posters','3-game-day','4-weather') {
 # 2. what Home may do (the second line again after every new install of Home)
 & $tv 'pm grant com.gathin.tvhome android.permission.READ_TV_LISTINGS; pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION; appops set com.gathin.tvhome WRITE_SETTINGS allow'
 & $tv 'pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS'
+& $tv 'dumpsys deviceidle whitelist +com.gathin.tvhome'   # the hotspot stays on while the TV sleeps
 
 # 3. make it Home. Check that it shows on the TV before the next line, which switches the old one off
 & $tv 'cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity; input keyevent KEYCODE_HOME'
