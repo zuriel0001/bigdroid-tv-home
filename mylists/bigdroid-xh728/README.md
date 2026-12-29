@@ -188,7 +188,8 @@ background processes, and SportzX also keeps a foreground service running. Leave
 - Name and password are set from the PC, because the box's own pages for them do not save outside the hidden page:
   powershell -ExecutionPolicy Bypass -File mylists\bigdroid-xh728\hotspot\set-hotspot.ps1
   It asks for both and keeps nothing on the PC. USB debugging must be on for it, not for using the hotspot.
-- Expected to be off again after a restart of the box. hotspot-setup.jar is built from HotspotSetup.java (javac, then d8).
+- After a restart Home puts it back when it had been left on (about 40 s), and leaves it off when it was switched off
+  by hand. Both seen on the box on 2026-12-29. hotspot-setup.jar is built from HotspotSetup.java (javac, then d8).
 - 5 GHz since 2026-12-28 (it was slow on 2.4): fixed to channel 40, the channel the box's own Starlink Wi-Fi uses, so the
   one radio does not jump between bands; never left to choose, as it could pick a radar channel. If Starlink moves to
   another channel and it gets slow, switch the box's own Wi-Fi off (it is on the cable anyway).
@@ -197,3 +198,5 @@ background processes, and SportzX also keeps a foreground service running. Leave
   points to it). It cannot be done on the TV: only the maker's hidden page saves them, and Android lets no added app do it.
 - Stays on with no device connected since 2026-12-29 (the user's choice): set-hotspot.ps1 -WhenUnused keep. To have it switch
   off after ten unused minutes again: -WhenUnused off. "Change TV hotspot" also asks this: answer y to keep it on.
+- Click sounds: the firmware turned them back on just after Home had switched them off at a start. Home now answers that
+  change itself within a second or so (HomeChores.watchSoundEffects); checked after a restart on 2026-12-29.

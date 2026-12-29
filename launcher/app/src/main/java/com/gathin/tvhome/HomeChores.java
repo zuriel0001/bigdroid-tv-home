@@ -2,6 +2,9 @@ package com.gathin.tvhome;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.database.ContentObserver;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import java.util.ArrayList;
@@ -16,6 +19,9 @@ import java.util.List;
 final class HomeChores {
     static final String TAG = "TvHomeChores";
 
+    private static final int MAX_ANSWERS = 10;
+    private static boolean watching;
+
     private HomeChores() {
     }
 
@@ -29,6 +35,29 @@ final class HomeChores {
         } catch (RuntimeException e) {
             Log.w(TAG, "click sounds not switched off: " + e);
         }
+    }
+
+    /**
+     * Some firmware turns the click sounds back on seconds after Home first did its job at a start, so Home also
+     * answers the change itself. A few times per process only: it never fights something that insists.
+     */
+    static void watchSoundEffects(Context app) {
+        if (watching) return;
+        watching = true;
+        Handler main = new Handler(Looper.getMainLooper());
+        Runnable off = () -> soundEffectsOff(app);
+        app.getContentResolver().registerContentObserver(Settings.System.getUriFor(Settings.System.SOUND_EFFECTS_ENABLED),
+                false, new ContentObserver(main) {
+                    private int left = MAX_ANSWERS;
+
+                    @Override public void onChange(boolean self) {
+                        int now = Settings.System.getInt(app.getContentResolver(), Settings.System.SOUND_EFFECTS_ENABLED, 0);
+                        if (now == 0 || left <= 0) return;
+                        left--;
+                        main.removeCallbacks(off);
+                        main.postDelayed(off, 1000);
+                    }
+                });
     }
 
     /** The listed packages that can be stopped: no blanks, never Home itself. */
