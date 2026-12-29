@@ -193,3 +193,5 @@ background processes, and SportzX also keeps a foreground service running. Leave
   one radio does not jump between bands; never left to choose, as it could pick a radar channel. If Starlink moves to
   another channel and it gets slow, switch the box's own Wi-Fi off (it is on the cable anyway).
   Back to 2.4 GHz (reaches further, older devices): the same script with -Band 2. To 5 GHz again: -Band 5.
+- Easiest way to change the name or password: double-click "Change TV hotspot.cmd" in the main folder (a Desktop shortcut
+  points to it). It cannot be done on the TV: only the maker's hidden page saves them, and Android lets no added app do it.

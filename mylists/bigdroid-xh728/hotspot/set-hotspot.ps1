@@ -8,6 +8,18 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $py = Join-Path $repo 'tools\venv\Scripts\python.exe'; $tv = Join-Path $repo 'tools\tv.py'
 $env:TV_HOST = $TvHost
 
+function Stop-Here([string]$why) { Write-Host ''; Write-Host $why -ForegroundColor Yellow; exit 1 }
+
+# Look for the TV before asking anything.
+$probe = New-Object Net.Sockets.TcpClient
+try { $found = $probe.ConnectAsync($TvHost, 5555).Wait(4000) } catch { $found = $false } finally { $probe.Close() }
+if (-not $found) {
+    Stop-Here ("The TV box was not found at $TvHost. Nothing was changed.`n" +
+        "- Is the box on, and this PC on the same Starlink network?`n" +
+        "- Is USB debugging on? Settings > System > Developer options.`n" +
+        "- Has the box's address changed? If so, put the new one at the top of set-hotspot.ps1.")
+}
+
 if ($Band) {
     $ErrorActionPreference = 'Continue'
     & $py -I $tv --push (Join-Path $PSScriptRoot 'hotspot-setup.jar') /data/local/tmp/hotspot-setup.jar 2>$null | Out-Null
@@ -19,12 +31,12 @@ if ($Band) {
 
 $name = (Read-Host 'Hotspot name').Trim()
 $size = [Text.Encoding]::UTF8.GetByteCount($name)
-if ($size -lt 1 -or $size -gt 32) { throw 'The name must have 1 to 32 letters. Nothing was changed.' }
+if ($size -lt 1 -or $size -gt 32) { Stop-Here 'The name must have 1 to 32 letters. Nothing was changed.' }
 $secret = Read-Host 'Hotspot password (8 letters or more)' -AsSecureString
 $again = Read-Host 'The same password again' -AsSecureString
 $pass = (New-Object Net.NetworkCredential('', $secret)).Password
-if ($pass -cne (New-Object Net.NetworkCredential('', $again)).Password) { throw 'The two passwords differ. Nothing was changed.' }
-if ($pass -cnotmatch '^[\x20-\x7e]{8,63}$') { throw 'The password must have 8 to 63 plain letters, digits or signs. Nothing was changed.' }
+if ($pass -cne (New-Object Net.NetworkCredential('', $again)).Password) { Stop-Here 'The two passwords differ. Nothing was changed.' }
+if ($pass -cnotmatch '^[\x20-\x7e]{8,63}$') { Stop-Here 'The password must have 8 to 63 plain letters, digits or signs. Nothing was changed.' }
 $keep = Read-Host 'Keep the hotspot on even when no device is connected? (y/n)'
 $mode = if ($keep -match '^\s*y') { 'keep' } else { 'auto' }
 
