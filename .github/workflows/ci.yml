@@ -1,9 +1,9 @@
 name: CI
 
+# Private copy: started by hand only (GitHub > Actions > Run workflow). To check every update again, put these back:
+#   push: {branches: [main]}, pull_request:
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
