@@ -1,8 +1,10 @@
 # Sets the name and password of the TV box's hotspot. It asks for them here; nothing is kept on the PC.
 # Usage: powershell -ExecutionPolicy Bypass -File mylists\bigdroid-xh728\hotspot\set-hotspot.ps1 [-TvHost 192.168.2.163]
 #        Add -Band 5 (faster, shorter reach) or -Band 2 (slower, reaches further, for older devices) to change only that.
+#        Add -WhenUnused keep (stays on) or -WhenUnused off (off after ten minutes without a device) to change only that.
 # USB debugging must be on. Afterwards switch the hotspot on from Home: network button > Hotspot.
-param([string]$TvHost = '192.168.2.163', [ValidateSet('5', '2')][string]$Band)
+param([string]$TvHost = '192.168.2.163', [ValidateSet('5', '2')][string]$Band,
+    [ValidateSet('keep', 'off')][string]$WhenUnused)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $py = Join-Path $repo 'tools\venv\Scripts\python.exe'; $tv = Join-Path $repo 'tools\tv.py'
@@ -20,10 +22,12 @@ if (-not $found) {
         "- Has the box's address changed? If so, put the new one at the top of set-hotspot.ps1.")
 }
 
-if ($Band) {
+if ($Band -and $WhenUnused) { Stop-Here 'Use -Band or -WhenUnused, one at a time. Nothing was changed.' }
+if ($Band -or $WhenUnused) {
+    $change = if ($Band) { "band $Band" } else { "unused $WhenUnused" }
     $ErrorActionPreference = 'Continue'
     & $py -I $tv --push (Join-Path $PSScriptRoot 'hotspot-setup.jar') /data/local/tmp/hotspot-setup.jar 2>$null | Out-Null
-    $out = & $py -I $tv "CLASSPATH=/data/local/tmp/hotspot-setup.jar app_process / HotspotSetup band $Band; rm -f /data/local/tmp/hotspot-setup.jar" 2>$null
+    $out = & $py -I $tv "CLASSPATH=/data/local/tmp/hotspot-setup.jar app_process / HotspotSetup $change; rm -f /data/local/tmp/hotspot-setup.jar" 2>$null
     $line = @($out) -match '^HOTSPOT ' | Select-Object -First 1
     if ($line) { Write-Host "Saved on the TV: $($line.Substring(8))"; Write-Host 'If the hotspot is on now, switch it off and on again.'; exit 0 }
     Write-Host 'Not saved. Is the TV on, with USB debugging on?'; $out; exit 1

@@ -66,7 +66,7 @@ foreach ($l in '1-telemetry-ads','2-factory-test','3-unused-preloads','4-vendor-
 ```
 
 For the hotspot, set its name and password again with
-`Change TV hotspot.cmd` in this folder (double-click it), then run
+`Change TV hotspot.cmd` in this folder (double-click it; answer y to keep it on), then run
 `powershell -ExecutionPolicy Bypass -File mylists\bigdroid-xh728\hotspot\set-hotspot.ps1 -Band 5` for 5 GHz.
 
 By hand afterwards: install Gboard from the Play Store and make it the keyboard, choose New Abirem in the Weather app,

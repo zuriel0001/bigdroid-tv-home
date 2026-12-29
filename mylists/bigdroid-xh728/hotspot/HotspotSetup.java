@@ -8,7 +8,8 @@ import java.nio.file.Paths;
 import java.util.List;
 
 /** Run by set-hotspot.ps1 on the TV as the ADB shell: reads name, password and keep/auto from a file, saves them.
- *  Or "band 5" / "band 2": 5 GHz on channel 40 (never a radar channel; the radio is shared with the box's own Wi-Fi), or 2.4 GHz. */
+ *  Or "band 5" / "band 2": 5 GHz on channel 40 (never a radar channel; the radio is shared with the box's own Wi-Fi), or 2.4 GHz.
+ *  Or "unused keep" / "unused off": stay on, or switch off after ten minutes, while no device is connected. */
 public class HotspotSetup {
     public static void main(String[] a) throws Exception {
         try {
@@ -19,10 +20,13 @@ public class HotspotSetup {
             Class<?> maker = Class.forName("android.net.wifi.SoftApConfiguration$Builder");
             if (a.length > 0) {
                 boolean band = "band".equals(a[0]);
-                List<String> in = band ? null : Files.readAllLines(Paths.get(a[0]), StandardCharsets.UTF_8);
+                boolean unused = "unused".equals(a[0]);
+                List<String> in = band || unused ? null : Files.readAllLines(Paths.get(a[0]), StandardCharsets.UTF_8);
                 Object now = api.getMethod("getSoftApConfiguration").invoke(wifi);
                 Object m = maker.getConstructor(conf).newInstance(now);
-                if (band && "5".equals(a[1])) {
+                if (unused) {
+                    maker.getMethod("setAutoShutdownEnabled", boolean.class).invoke(m, !"keep".equals(a[1]));
+                } else if (band && "5".equals(a[1])) {
                     maker.getMethod("setChannel", int.class, int.class).invoke(m, 40, 2);
                 } else if (band) {
                     maker.getMethod("setBand", int.class).invoke(m, 1);

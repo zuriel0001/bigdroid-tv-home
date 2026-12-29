@@ -195,3 +195,5 @@ background processes, and SportzX also keeps a foreground service running. Leave
   Back to 2.4 GHz (reaches further, older devices): the same script with -Band 2. To 5 GHz again: -Band 5.
 - Easiest way to change the name or password: double-click "Change TV hotspot.cmd" in the main folder (a Desktop shortcut
   points to it). It cannot be done on the TV: only the maker's hidden page saves them, and Android lets no added app do it.
+- Stays on with no device connected since 2026-12-29 (the user's choice): set-hotspot.ps1 -WhenUnused keep. To have it switch
+  off after ten unused minutes again: -WhenUnused off. "Change TV hotspot" also asks this: answer y to keep it on.
