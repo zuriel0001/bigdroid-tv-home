@@ -7,9 +7,9 @@ box's settings and the key that signs our apps.
 
 | What | Where |
 |---|---|
-| The four apps exactly as they run on the TV | `backups\bigdroid-xh728-2026-12-28\apks\` |
-| The key that signs them (needed to update them without uninstalling) | `backups\bigdroid-xh728-2026-12-28\signing\debug.keystore` |
-| The TV's settings, app list, disabled list and permissions that day | `backups\bigdroid-xh728-2026-12-28\tv-state\` |
+| The four apps exactly as they run on the TV | `backups\bigdroid-xh728-2026-12-29\apks\` |
+| The key that signs them (needed to update them without uninstalling) | `backups\bigdroid-xh728-2026-12-29\signing\debug.keystore` |
+| The TV's settings, app list, disabled list and permissions that day | `backups\bigdroid-xh728-2026-12-29\tv-state\` |
 | The TV before any change (20 December) and all screenshots | `backups\bigdroid-xh728-2026-12-20\` |
 | The lists of disabled apps, the theme and all notes | `mylists\bigdroid-xh728\` |
 | Records for undoing the disabling | `undo-records\` |
@@ -36,7 +36,7 @@ its network settings. In PowerShell, in this folder:
 ```powershell
 $env:TV_HOST = '192.168.2.163'      # the TV's address now
 $tv = { tools\venv\Scripts\python.exe -I tools\tv.py @args }
-$a = 'backups\bigdroid-xh728-2026-12-28\apks'
+$a = 'backups\bigdroid-xh728-2026-12-29\apks'
 
 # 1. our four apps
 foreach ($f in '1-home-launcher','2-tv-posters','3-game-day','4-weather') {
