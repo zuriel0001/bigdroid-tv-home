@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -25,7 +26,55 @@ final class Hotspot {
     private static final String STATE = "android.net.conn.TETHER_STATE_CHANGED";
     private static final String SHARED = "tetherArray";
 
+    /** What the owner left it at, and the start of the TV (BOOT_COUNT) that was noted for. */
+    private static final String PREFS = "hotspot";
+    private static final String LEFT_ON = "left_on";
+    private static final String BOOT = "boot";
+    /** Right after a start Wi-Fi may not be up yet: try for about a minute. */
+    private static final int TRIES = 7;
+    private static final long RETRY_MS = 10_000;
+    private static boolean returning;
+
     private Hotspot() {
+    }
+
+    /** Android forgets the hotspot at a restart. Home puts it back once per start, only when it had been left on. */
+    static void comeBack(Context app) {
+        if (isOn(app)) {
+            note(app, true);
+            return;
+        }
+        if (returning || !shouldReturn(app)) return;
+        returning = true;
+        attempt(app, TRIES);
+    }
+
+    private static void attempt(Context app, int left) {
+        // Switched by hand while waiting: that choice stands.
+        if (isOn(app) || !shouldReturn(app)) {
+            returning = false;
+            return;
+        }
+        start(app, started -> {
+            if (started || left <= 1) returning = false;
+            else new Handler(Looper.getMainLooper()).postDelayed(() -> attempt(app, left - 1), RETRY_MS);
+        });
+    }
+
+    private static boolean shouldReturn(Context ctx) {
+        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return shouldReturn(p.getBoolean(LEFT_ON, false), p.getInt(BOOT, -1), OpenOnStart.boot(ctx));
+    }
+
+    static boolean shouldReturn(boolean leftOn, int notedBoot, int boot) {
+        return leftOn && boot != -1 && boot != notedBoot;
+    }
+
+    private static void note(Context ctx, boolean on) {
+        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int boot = OpenOnStart.boot(ctx);
+        if (p.contains(LEFT_ON) && p.getBoolean(LEFT_ON, false) == on && p.getInt(BOOT, -1) == boot) return;
+        p.edit().putBoolean(LEFT_ON, on).putInt(BOOT, boot).apply();
     }
 
     static boolean isOn(Context ctx) {
@@ -58,7 +107,10 @@ final class Hotspot {
             Object ask = builder.getMethod("build").invoke(builder.getConstructor(int.class).newInstance(WIFI));
             Object answer = Proxy.newProxyInstance(callback.getClassLoader(), new Class<?>[]{callback}, (self, m, args) -> {
                 if (m.getDeclaringClass() == Object.class) return objectMethod(self, m, args);
-                if ("onTetheringStarted".equals(m.getName())) done.accept(true);
+                if ("onTetheringStarted".equals(m.getName())) {
+                    note(ctx, true);
+                    done.accept(true);
+                }
                 else if ("onTetheringFailed".equals(m.getName())) done.accept(false);
                 return null;
             });
@@ -75,6 +127,7 @@ final class Hotspot {
         try {
             Class.forName("android.net.TetheringManager").getMethod("stopTethering", int.class)
                     .invoke(ctx.getSystemService("tethering"), WIFI);
+            note(ctx, false);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;

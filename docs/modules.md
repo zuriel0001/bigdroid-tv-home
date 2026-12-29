@@ -227,7 +227,8 @@ off by default) OK on the network button opens a small menu: network settings, a
 state, which OK switches. Home cannot read or change its name and password: Android keeps those for system apps, so they
 are the box's own until set over ADB. Holding OK opens Wi-Fi settings as before. It needs Android 11 or newer and "Modify system
 settings" (`appops set com.gathin.tvhome WRITE_SETTINGS allow`). Android switches an unused hotspot off after about ten
-minutes, and a restart switches it off too.
+minutes, unless the box is told not to. A restart switches it off as well; Home puts it back once, about a minute after the
+start, only when it had been left on.
 
 ## Music button (`music_button`)
 

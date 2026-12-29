@@ -1184,6 +1184,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
+        if (getResources().getBoolean(R.bool.hotspot_menu)) Hotspot.comeBack(getApplicationContext());
         // sound_effects_off and home_stops_apps (config.xml, off by default): see HomeChores.
         if (getResources().getBoolean(R.bool.sound_effects_off)) HomeChores.soundEffectsOff(this);
         handler.removeCallbacks(stopListedApps);
