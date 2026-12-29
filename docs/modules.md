@@ -230,6 +230,13 @@ settings" (`appops set com.gathin.tvhome WRITE_SETTINGS allow`). Android switche
 minutes, unless the box is told not to. A restart switches it off as well; Home puts it back once, about a minute after the
 start, only when it had been left on.
 
+With `hotspot_stays_on` on as well (off by default) the hotspot is on until it is switched off by hand, whether the TV is on or
+asleep. Some boxes turn Android's data saver on half an hour into standby, and that stops every hotspot; Home then starts it
+again within seconds, so connected devices drop briefly. While the hotspot is switched on the box does not suspend, which uses
+a little more power. Deep standby ignores Home's request unless it is on the exception list, once over ADB:
+`dumpsys deviceidle whitelist +com.gathin.tvhome` (`-` instead of `+` takes it off). An unused hotspot that Android switches off
+after ten minutes is started again too.
+
 ## Music button (`music_button`)
 
 With `music_button` on (config.xml, off by default) the top bar gets one more round button, just before the round

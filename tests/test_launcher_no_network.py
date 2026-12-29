@@ -55,6 +55,8 @@ SHIPPED = {
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.WRITE_SECURE_SETTINGS",
     "yandex.tv.permission.ACCESS_TV_SOURCE",
+    # hotspot_stays_on keeps the box from suspending while its hotspot is switched on.
+    "android.permission.WAKE_LOCK",
     # Hisense's Launch Management lists only apps that request it (#3304); BootListing does nothing at boot.
     "android.permission.RECEIVE_BOOT_COMPLETED",
 }

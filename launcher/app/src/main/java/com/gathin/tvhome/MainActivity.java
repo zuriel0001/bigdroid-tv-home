@@ -1184,7 +1184,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
-        if (getResources().getBoolean(R.bool.hotspot_menu)) Hotspot.comeBack(getApplicationContext());
+        if (getResources().getBoolean(R.bool.hotspot_stays_on)) HotspotKeeper.keep(this);
+        else if (getResources().getBoolean(R.bool.hotspot_menu)) Hotspot.comeBack(getApplicationContext());
         // sound_effects_off and home_stops_apps (config.xml, off by default): see HomeChores.
         if (getResources().getBoolean(R.bool.sound_effects_off)) {
             HomeChores.soundEffectsOff(this);
@@ -3833,11 +3834,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void switchHotspot(boolean on) {
         Context app = getApplicationContext();
         if (on) {
-            Hotspot.start(app, started -> Toast.makeText(app,
-                    started ? R.string.hotspot_started : R.string.hotspot_failed, Toast.LENGTH_LONG).show());
+            Hotspot.start(app, started -> {
+                HotspotKeeper.check();
+                Toast.makeText(app, started ? R.string.hotspot_started : R.string.hotspot_failed, Toast.LENGTH_LONG).show();
+            });
         } else {
-            Toast.makeText(app, Hotspot.stop(app) ? R.string.hotspot_stopped : R.string.hotspot_failed,
-                    Toast.LENGTH_SHORT).show();
+            boolean stopped = Hotspot.stop(app);
+            HotspotKeeper.check();
+            Toast.makeText(app, stopped ? R.string.hotspot_stopped : R.string.hotspot_failed, Toast.LENGTH_SHORT).show();
         }
     }
 

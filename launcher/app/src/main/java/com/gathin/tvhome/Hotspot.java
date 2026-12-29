@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 final class Hotspot {
     /** TetheringManager.TETHERING_WIFI and the broadcast Android keeps with what is being shared now. */
     private static final int WIFI = 0;
-    private static final String STATE = "android.net.conn.TETHER_STATE_CHANGED";
+    static final String STATE = "android.net.conn.TETHER_STATE_CHANGED";
     private static final String SHARED = "tetherArray";
 
     /** What the owner left it at, and the start of the TV (BOOT_COUNT) that was noted for. */
@@ -77,6 +77,16 @@ final class Hotspot {
         p.edit().putBoolean(LEFT_ON, on).putInt(BOOT, boot).apply();
     }
 
+    /** Whether the owner's last choice was on. */
+    static boolean leftOn(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(LEFT_ON, false);
+    }
+
+    /** A hotspot found running before any choice was noted counts as switched on. */
+    static void noteFirst(Context ctx) {
+        if (!ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(LEFT_ON) && isOn(ctx)) note(ctx, true);
+    }
+
     static boolean isOn(Context ctx) {
         Intent now = ctx.registerReceiver(null, new IntentFilter(STATE));
         return now != null && sharesWifi(now.getStringArrayListExtra(SHARED));
@@ -91,9 +101,17 @@ final class Hotspot {
         return false;
     }
 
-    /** Starts the hotspot; done gets true once it runs, false when the box refuses. */
-    @SuppressLint({"PrivateApi", "WrongConstant"})
+    /** Starts the hotspot and notes that it was left on; done gets true once it runs, false when the box refuses. */
     static void start(Context ctx, Consumer<Boolean> done) {
+        request(ctx, started -> {
+            if (started) note(ctx, true);
+            done.accept(started);
+        });
+    }
+
+    /** Asks Android for the hotspot without noting anything. */
+    @SuppressLint({"PrivateApi", "WrongConstant"})
+    static void request(Context ctx, Consumer<Boolean> done) {
         try {
             if (!Settings.System.canWrite(ctx)) {
                 done.accept(false);
@@ -107,10 +125,7 @@ final class Hotspot {
             Object ask = builder.getMethod("build").invoke(builder.getConstructor(int.class).newInstance(WIFI));
             Object answer = Proxy.newProxyInstance(callback.getClassLoader(), new Class<?>[]{callback}, (self, m, args) -> {
                 if (m.getDeclaringClass() == Object.class) return objectMethod(self, m, args);
-                if ("onTetheringStarted".equals(m.getName())) {
-                    note(ctx, true);
-                    done.accept(true);
-                }
+                if ("onTetheringStarted".equals(m.getName())) done.accept(true);
                 else if ("onTetheringFailed".equals(m.getName())) done.accept(false);
                 return null;
             });
@@ -124,12 +139,15 @@ final class Hotspot {
     /** Stops the hotspot; false when the box has no way to. */
     @SuppressLint({"PrivateApi", "WrongConstant"})
     static boolean stop(Context ctx) {
+        // Noted first: hotspot_stays_on would otherwise take the stop for one to undo.
+        boolean before = leftOn(ctx);
+        note(ctx, false);
         try {
             Class.forName("android.net.TetheringManager").getMethod("stopTethering", int.class)
                     .invoke(ctx.getSystemService("tethering"), WIFI);
-            note(ctx, false);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
+            note(ctx, before);
             return false;
         }
     }
